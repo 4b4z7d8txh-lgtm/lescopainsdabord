@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -155,10 +155,10 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
   <div class="card">
     <h1 class="group-name"></h1>
     <form id="gateForm">
-      <label for="passcode">Group passcode</label>
+      <label for="passcode">Code d'accès du groupe</label>
       <input id="passcode" type="password" autocomplete="off" autocapitalize="none" required>
       <p id="gateError" class="error" role="alert"></p>
-      <button class="btn primary">Enter</button>
+      <button class="btn primary">Entrer</button>
     </form>
   </div>
 </main>
@@ -166,23 +166,23 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
 <main id="loading" class="screen" hidden>
   <div class="card">
     <h1 class="group-name"></h1>
-    <p id="loadingText" role="status">Loading the group calendar…</p>
+    <p id="loadingText" role="status">Chargement du calendrier…</p>
   </div>
 </main>
 
 <main id="join" class="screen" hidden>
   <div class="card">
-    <h1>Who are you?</h1>
+    <h1>Qui es-tu ?</h1>
     <div id="existing">
-      <p class="muted" style="margin-bottom:8px">Already joined? Tap your name.</p>
+      <p class="muted" style="margin-bottom:8px">Déjà inscrit·e ? Touche ton prénom.</p>
       <div id="existingNames" class="names"></div>
     </div>
     <form id="joinForm">
-      <label for="nameInput">New here? Type your name</label>
+      <label for="nameInput">Première visite ? Écris ton prénom</label>
       <input id="nameInput" maxlength="20" autocomplete="given-name" required>
-      <button class="btn primary">Join the group</button>
+      <button class="btn primary">Rejoindre le groupe</button>
     </form>
-    <p id="fullNote" class="muted">All 4 places are taken, so pick your name above.</p>
+    <p id="fullNote" class="muted">Les 4 places sont prises : choisis ton prénom ci-dessus.</p>
     <p id="joinError" class="error" role="alert"></p>
   </div>
 </main>
@@ -192,42 +192,42 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
     <h1 class="group-name"></h1>
     <span id="sync" role="status"></span>
     <span id="meLabel"></span>
-    <span><button class="link" id="renameBtn">Rename</button> <button class="link" id="switchBtn">Not you?</button></span>
+    <span><button class="link" id="renameBtn">Renommer</button> <button class="link" id="switchBtn">Pas toi ?</button></span>
   </div></header>
 
   <div class="wrap">
     <details class="card" id="help">
-      <summary>How to use</summary>
+      <summary>Mode d'emploi</summary>
       <ul>
-        <li><b>Mark your days:</b> tap a day to go Free, Maybe, Busy, then blank again.</li>
-        <li><b>On a computer:</b> click and drag to mark several days at once.</li>
-        <li><b>Set your trip length</b> so the app knows how long you'd like to go for.</li>
-        <li><b>Group view</b> shows how many of the 4 are free. A gold ring and star means everyone.</li>
-        <li><b>Best dates</b> lists the top options. Tap one to see it on the calendar.</li>
+        <li><b>Indique tes jours :</b> touche un jour pour passer à Libre, Peut-être, Occupé, puis de nouveau vide.</li>
+        <li><b>Sur ordinateur :</b> clique et fais glisser pour remplir plusieurs jours d'un coup.</li>
+        <li><b>Choisis ta durée de séjour</b> pour indiquer combien de jours tu aimerais partir.</li>
+        <li><b>Vue du groupe</b> montre combien de copains sur 4 sont libres. Un cadre doré avec une étoile : tout le monde est libre.</li>
+        <li><b>Meilleures dates</b> liste les meilleures options. Touche une option pour la voir sur le calendrier.</li>
       </ul>
-      <p class="muted">Everything saves by itself, and everyone sees changes straight away.</p>
+      <p class="muted">Tout s'enregistre automatiquement et tout le monde voit les changements aussitôt.</p>
     </details>
   </div>
 
   <div class="bar"><div class="wrap">
-    <div class="seg" role="group" aria-label="Calendar view">
-      <button id="viewMine" aria-pressed="true">My availability</button>
-      <button id="viewGroup" aria-pressed="false">Group view</button>
+    <div class="seg" role="group" aria-label="Affichage du calendrier">
+      <button id="viewMine" aria-pressed="true">Mes dispos</button>
+      <button id="viewGroup" aria-pressed="false">Vue du groupe</button>
     </div>
-    <a href="#side">Best dates</a>
+    <a href="#side">Dates</a>
   </div></div>
 
   <div class="wrap layout">
     <main>
       <div class="tools">
-        <button class="btn" id="weekendsBtn">Mark all weekends free</button>
+        <button class="btn" id="weekendsBtn">Tous mes week-ends libres</button>
         <div class="legend" id="legendMine">
-          <span><i class="free">✓</i>Free</span><span><i class="maybe">?</i>Maybe</span>
-          <span><i class="busy">✕</i>Busy</span><span><i></i>Unmarked</span>
+          <span><i class="free">✓</i>Libre</span><span><i class="maybe">?</i>Peut-être</span>
+          <span><i class="busy">✕</i>Occupé</span><span><i></i>Non rempli</span>
         </div>
         <div class="legend" id="legendGroup" hidden>
-          <span><i class="h1">1</i><i class="h2">2</i><i class="h3">3</i> people free (maybe = ½)</span>
-          <span><i class="all">★</i>All 4 free</span>
+          <span><i class="h1">1</i><i class="h2">2</i><i class="h3">3</i> personnes libres (peut-être = ½)</span>
+          <span><i class="all">★</i>Les 4 libres</span>
         </div>
       </div>
       <div class="months" id="months"></div>
@@ -235,34 +235,34 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
 
     <aside id="side">
       <section class="card">
-        <h2>Preferred trip length</h2>
+        <h2>Durée de séjour souhaitée</h2>
         <div class="row">
-          <label>From <select id="prefMin"></select></label>
-          <label>to <select id="prefMax"></select> days</label>
+          <label>De <select id="prefMin"></select></label>
+          <label>à <select id="prefMax"></select> jours</label>
         </div>
-        <div class="row"><label><input type="checkbox" id="prefFlex"> Flexible, any length suits me</label></div>
+        <div class="row"><label><input type="checkbox" id="prefFlex"> Flexible, toutes les durées me vont</label></div>
         <ul class="prefs" id="prefs"></ul>
         <div class="overlap" id="overlap"></div>
       </section>
 
       <section class="card">
-        <h2>Best dates</h2>
+        <h2>Meilleures dates</h2>
         <div class="row">
-          <label>Trip length <select id="tripMin" aria-label="Trip length, minimum days"></select></label>
-          <label>to <select id="tripMax" aria-label="Trip length, maximum days"></select> days</label>
-          <button class="link" id="tripReset">Use group overlap</button>
+          <label>Durée <select id="tripMin" aria-label="Durée du séjour, minimum de jours"></select></label>
+          <label>à <select id="tripMax" aria-label="Durée du séjour, maximum de jours"></select> jours</label>
+          <button class="link" id="tripReset">Reprendre la durée commune</button>
         </div>
-        <div class="row"><label><input type="checkbox" id="weekendOnly"> Weekends only</label></div>
-        <p class="muted" id="weekendNote" hidden>1 or 2 days: Saturday and Sunday only. 3 or more: must include a full weekend.</p>
-        <div class="row"><label><input type="checkbox" id="hideOverlaps" checked> Hide near-duplicates</label></div>
+        <div class="row"><label><input type="checkbox" id="weekendOnly"> Week-ends seulement</label></div>
+        <p class="muted" id="weekendNote" hidden>1 ou 2 jours : samedi et dimanche seulement. 3 jours ou plus : avec un week-end complet.</p>
+        <div class="row"><label><input type="checkbox" id="hideOverlaps" checked> Masquer les dates similaires</label></div>
         <ol id="best"></ol>
       </section>
     </aside>
   </div>
 </div>
 
-<div id="tip" hidden><button aria-label="Close">✕</button><div id="tipBody" role="status"></div></div>
-<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<div id="tip" hidden><button aria-label="Fermer">✕</button><div id="tipBody" role="status"></div></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Annuler</button></div>
 
 <script type="module">
 const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
@@ -271,7 +271,7 @@ const SLOTS = ["p1", "p2", "p3", "p4"];
 const SIZE = SLOTS.length;
 const NEXT = { "": "free", free: "maybe", maybe: "busy", busy: "" };
 const ICON = { "": "", free: "✓", maybe: "?", busy: "✕" };
-const LABEL = { "": "Unmarked", free: "Free", maybe: "Maybe", busy: "Busy" };
+const LABEL = { "": "Non rempli", free: "Libre", maybe: "Peut-être", busy: "Occupé" };
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls = "", text = "") => {
@@ -292,7 +292,7 @@ const toIso = d => d.toISOString().slice(0, 10);
 const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
 const weekday = iso => (toDate(iso).getUTCDay() + 6) % 7;   // Monday = 0
 const isWeekend = iso => weekday(iso) > 4;
-const fmt = (iso, opts) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts }).format(toDate(iso));
+const fmt = (iso, opts) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...opts }).format(toDate(iso));
 const longDate = iso => fmt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 function londonToday() {
@@ -328,8 +328,8 @@ const statusOf = (slot, iso) => {
   return Object.hasOwn(LABEL, v ?? "") ? v ?? "" : "";
 };
 const colourOf = slot => /^#[0-9a-f]{6}$/i.test(people[slot]?.colour) ? people[slot].colour : "#cccccc";
-const plural = n => `${n} day${n === 1 ? "" : "s"}`;
-const rangeText = (a, b) => a === b ? plural(a) : `${a}-${b} days`;
+const plural = n => `${n} jour${n === 1 ? "" : "s"}`;
+const rangeText = (a, b) => a === b ? plural(a) : `${a}-${b} jours`;
 const between = (a, b) => a <= b ? [a, b] : [b, a];
 
 /* ---------- Trip length ---------- */
@@ -388,8 +388,8 @@ function bestRanges([min, max], weekendOnly, hideOverlaps) {
 function saveError(err) {
   console.error(err);
   toast(err.code === "permission-denied"
-    ? "Not saved: the database refused the change. Check the security rules."
-    : "Not saved. Check your connection and try again.");
+    ? "Non enregistré : la base de données a refusé la modification. Vérifie les règles de sécurité."
+    : "Non enregistré. Vérifie ta connexion et réessaie.");
 }
 function savePrefs(patch) {
   fs.updateDoc(fs.doc(db, "availability", me), patch).catch(saveError);
@@ -414,7 +414,7 @@ function saveWithUndo(changes, message) {
   const before = Object.fromEntries(Object.keys(changes).map(d => [d, statusOf(me, d)]));
   const slot = me;
   if (saveDates(changes)) toast(message, () => { if (me === slot) saveDates(before); });
-  else toast("Nothing to change.");
+  else toast("Rien à modifier.");
 }
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -422,16 +422,16 @@ const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 // Joining and renaming use a transaction so two people can't take the same place or name.
 async function claimName(raw, renameSlot = null) {
   const name = raw.trim().slice(0, 20);
-  if (!name) throw new Error("Please type a name.");
+  if (!name) throw new Error("Écris ton prénom.");
   let slot, data;
   await fs.runTransaction(db, async tx => {
     const docs = [];
     for (const s of SLOTS) docs.push(await tx.get(fs.doc(db, "availability", s)));
     if (docs.some((d, i) => d.exists() && SLOTS[i] !== renameSlot && sameName(d.data().name, name)))
-      throw new Error("That name is already taken. If it's you, tap it in the list.");
+      throw new Error("Ce prénom est déjà pris. Si c'est toi, touche-le dans la liste.");
     if (renameSlot) return void tx.update(fs.doc(db, "availability", renameSlot), { name });
     const i = docs.findIndex(d => !d.exists());
-    if (i < 0) throw new Error("The group already has 4 people.");
+    if (i < 0) throw new Error("Le groupe compte déjà 4 personnes.");
     slot = SLOTS[i];
     data = { name, colour: CONFIG.colours[i], minDays: 1, maxDays: 14, flexible: true, dates: {} };
     tx.set(fs.doc(db, "availability", slot), data);
@@ -453,7 +453,7 @@ function forgetMe() {
   $("joinError").textContent = $("nameInput").value = "";
   render();
 }
-const friendly = err => err.code ? "Couldn't reach the database. Check your connection and try again." : err.message;
+const friendly = err => err.code ? "Impossible de joindre la base de données. Vérifie ta connexion et réessaie." : err.message;
 
 /* ---------- Drawing ---------- */
 function buildCalendar() {
@@ -463,14 +463,15 @@ function buildCalendar() {
   $("months").replaceChildren(...months.map(m => {
     const card = el("section", "card month");
     const head = el("div", "month-head");
-    const title = fmt(m + "-01", { month: "long", year: "numeric" });
-    const clear = el("button", "link clear", "Clear my month");
-    clear.setAttribute("aria-label", `Clear my month: ${title}`);
+    const month = fmt(m + "-01", { month: "long", year: "numeric" });
+    const title = month[0].toUpperCase() + month.slice(1);
+    const clear = el("button", "link clear", "Effacer mon mois");
+    clear.setAttribute("aria-label", `Effacer mon mois : ${month}`);
     clear.onclick = () => saveWithUndo(
-      Object.fromEntries(days.filter(d => d.startsWith(m)).map(d => [d, ""])), `${title} cleared.`);
+      Object.fromEntries(days.filter(d => d.startsWith(m)).map(d => [d, ""])), `${title} : mois effacé.`);
     head.append(el("h2", "", title), clear);
     const grid = el("div", "week");
-    for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(el("span", "dow", d));
+    for (const d of ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]) grid.append(el("span", "dow", d));
     for (let iso = m + "-01"; iso.startsWith(m); iso = addDays(iso, 1)) {
       const b = el("button", "day");
       b.type = "button";
@@ -505,7 +506,7 @@ function paint() {
       if (s) cls += " " + s;
       if (dragging) cls += " drag";
       small.textContent = ICON[s];
-      b.setAttribute("aria-label", `${label}: ${LABEL[s]}`);
+      b.setAttribute("aria-label", `${label} : ${LABEL[s]}`);
     } else {
       const { by, score } = groupDay(iso);
       const all = by.free.length === SIZE;
@@ -513,7 +514,7 @@ function paint() {
       else if (score) cls += " h" + Math.ceil(score);
       if (picked && iso >= picked[0] && iso <= picked[1]) cls += " picked";
       small.textContent = score || by.busy.length ? `${halves(score)}/${SIZE}` : "";
-      b.setAttribute("aria-label", `${label}: ${by.free.length} of ${SIZE} free, ${by.maybe.length} maybe, ${by.busy.length} busy`);
+      b.setAttribute("aria-label", `${label} : ${by.free.length} sur ${SIZE} libres, ${by.maybe.length} peut-être, ${by.busy.length} occupés`);
     }
     if (b.className !== cls) b.className = cls;
   }
@@ -532,21 +533,21 @@ function renderPrefs() {
   $("prefMin").disabled = $("prefMax").disabled = p.flexible;
   $("prefs").replaceChildren(...SLOTS.map(s => {
     const li = el("li");
-    if (people[s]) li.append(dot(s), el("span", "", people[s].name + (s === me ? " (you)" : "")),
+    if (people[s]) li.append(dot(s), el("span", "", people[s].name + (s === me ? " (toi)" : "")),
       el("span", "", people[s].flexible ? "Flexible" : rangeText(...prefOf(s))));
-    else li.append(el("span", "muted", "Free place, waiting for someone to join"), el("span"));
+    else li.append(el("span", "muted", "Place libre, en attente d'un copain"), el("span"));
     return li;
   }));
   const g = groupLength(), n = joined().length;
   const box = $("overlap");
   box.className = "overlap" + (g.ok ? "" : " none");
   const lines = [];
-  if (g.ok) lines.push(el("b", "", `Group overlap: ${g.lo === 1 && g.hi === 14 ? "any length" : rangeText(g.lo, g.hi)}`));
+  if (g.ok) lines.push(el("b", "", `Durée commune : ${g.lo === 1 && g.hi === 14 ? "toutes les durées" : rangeText(g.lo, g.hi)}`));
   else {
-    lines.push(el("b", "", `No overlap. Closest compromise: ${plural(g.lo)}`));
-    lines.push(el("p", "muted", `Suits ${g.suits} of ${n}. Outside the range of ${g.bend.map(s => `${people[s].name} (${rangeText(...prefOf(s))})`).join(", ")}.`));
+    lines.push(el("b", "", `Aucune durée commune. Meilleur compromis : ${plural(g.lo)}`));
+    lines.push(el("p", "muted", `Convient à ${g.suits} sur ${n}. Ne correspond pas au souhait de : ${g.bend.map(s => `${people[s].name} (${rangeText(...prefOf(s))})`).join(", ")}.`));
   }
-  if (n < SIZE) lines.push(el("p", "muted", `Based on the ${n} of ${SIZE} who have joined.`));
+  if (n < SIZE) lines.push(el("p", "muted", `Calculé avec les ${n} inscrits sur ${SIZE}.`));
   box.replaceChildren(...lines);
 }
 
@@ -558,12 +559,12 @@ function niceRange(a, b) {
 }
 function missingText(r) {
   const out = SLOTS.filter(s => people[s] && !r.who.includes(s)).map(s => {
-    for (let d = r.start; d <= r.end; d = addDays(d, 1)) if (statusOf(s, d) === "busy") return `${people[s].name} (busy)`;
-    return `${people[s].name} (not all days marked)`;
+    for (let d = r.start; d <= r.end; d = addDays(d, 1)) if (statusOf(s, d) === "busy") return `${people[s].name} (occupé)`;
+    return `${people[s].name} (jours non remplis)`;
   });
   const empty = SIZE - joined().length;
-  if (empty) out.push(`${empty} not joined yet`);
-  return out.length ? "Missing: " + out.join(", ") : "Nobody missing";
+  if (empty) out.push(`${empty} pas encore inscrit${empty > 1 ? "s" : ""}`);
+  return out.length ? "Absents : " + out.join(", ") : "Personne ne manque";
 }
 function renderBest() {
   const trip = tripLength();
@@ -572,15 +573,15 @@ function renderBest() {
   $("weekendNote").hidden = !$("weekendOnly").checked;
   const list = bestRanges(trip, $("weekendOnly").checked, $("hideOverlaps").checked);
   if (!list.length) {
-    $("best").replaceChildren(el("li", "muted", "No matching dates yet. Mark more days as free, or try a different trip length."));
+    $("best").replaceChildren(el("li", "muted", "Aucune date ne correspond. Indique plus de jours libres ou essaie une autre durée."));
     return;
   }
   $("best").replaceChildren(...list.map(r => {
     const li = el("li"), b = el("button", r.who.length === SIZE ? "full" : "");
     const top = el("span", "top");
     top.append(el("span", "", niceRange(r.start, r.end)),
-      el("span", "", `${r.who.length === SIZE ? "★ " : ""}${r.who.length}/${SIZE} ${r.maybe ? "available" : "free"}`));
-    b.append(top, el("span", "muted", plural(r.len) + (r.maybe ? `, ${r.maybe} maybe${r.maybe > 1 ? "s" : ""}` : "")),
+      el("span", "", `${r.who.length === SIZE ? "★ " : ""}${r.who.length}/${SIZE} ${r.maybe ? "disponibles" : "libres"}`));
+    b.append(top, el("span", "muted", plural(r.len) + (r.maybe ? `, ${r.maybe} « peut-être »` : "")),
       el("span", "muted", missingText(r)));
     b.onclick = () => {
       picked = [r.start, r.end]; view = "group"; render();
@@ -595,7 +596,7 @@ function renderBest() {
 function renderSync() {
   const m = Object.values(meta);
   const offline = m.some(x => x.fromCache), pending = m.some(x => x.hasPendingWrites);
-  $("sync").textContent = offline ? (pending ? "⚠ Offline, changes not saved yet" : "⚠ Offline") : pending ? "Saving…" : "✓ Up to date";
+  $("sync").textContent = offline ? (pending ? "⚠ Hors ligne, modifications pas encore enregistrées" : "⚠ Hors ligne") : pending ? "Enregistrement…" : "✓ À jour";
 }
 
 function show(screen) {
@@ -625,7 +626,7 @@ function render() {
     return show("join");
   }
   show("app");
-  $("meLabel").textContent = `You are ${people[me].name}`;
+  $("meLabel").textContent = `Tu es ${people[me].name}`;
   $("viewMine").setAttribute("aria-pressed", view === "mine");
   $("viewGroup").setAttribute("aria-pressed", view === "group");
   $("legendMine").hidden = $("weekendsBtn").hidden = view !== "mine";
@@ -643,8 +644,8 @@ function showTip(iso) {
   tipFor = iso;
   const { by } = groupDay(iso);
   const lines = [el("b", "", cell.label)];
-  for (const [key, text] of [["free", "✓ Free"], ["maybe", "? Maybe"], ["busy", "✕ Busy"], ["", "Not marked"]])
-    if (by[key].length || key) lines.push(el("p", "", `${text}: ${by[key].join(", ") || "nobody"}`));
+  for (const [key, text] of [["free", "✓ Libre"], ["maybe", "? Peut-être"], ["busy", "✕ Occupé"], ["", "Non rempli"]])
+    if (by[key].length || key) lines.push(el("p", "", `${text} : ${by[key].join(", ") || "personne"}`));
   $("tipBody").replaceChildren(...lines);
   const tip = $("tip");
   tip.hidden = false;
@@ -689,7 +690,7 @@ addEventListener("pointerup", () => {
   drag = null;
   const changes = Object.fromEntries(days.filter(d => d >= a && d <= b).map(d => [d, status]));
   if (a === b) saveDates(changes);
-  else saveWithUndo(changes, `${plural(Object.keys(changes).length)} set to ${LABEL[status].toLowerCase()}.`);
+  else saveWithUndo(changes, `${plural(Object.keys(changes).length)} : ${LABEL[status].toLowerCase()}.`);
   paint();
 });
 addEventListener("pointercancel", () => { if (drag) { drag = null; paint(); } });
@@ -739,10 +740,10 @@ $("weekendOnly").onchange = $("hideOverlaps").onchange = renderBest;
 $("viewMine").onclick = () => { view = "mine"; picked = null; hideTip(); render(); };
 $("viewGroup").onclick = () => { view = "group"; render(); };
 $("weekendsBtn").onclick = () => saveWithUndo(
-  Object.fromEntries(days.filter(isWeekend).map(d => [d, "free"])), "All weekends marked free.");
+  Object.fromEntries(days.filter(isWeekend).map(d => [d, "free"])), "Tous tes week-ends sont libres.");
 $("switchBtn").onclick = forgetMe;
 $("renameBtn").onclick = async () => {
-  const name = prompt("Your name", people[me].name);
+  const name = prompt("Ton prénom", people[me].name);
   if (name === null) return;
   try { await claimName(name, me); } catch (err) { console.error(err); toast(friendly(err)); }
 };
@@ -772,8 +773,8 @@ async function start() {
   show("loading");
   const say = text => { $("loadingText").textContent = text; };
   if (Object.values(FIREBASE_CONFIG).some(v => v.startsWith("PASTE_")))
-    return say("Almost there: this page isn't connected to Firebase yet. Paste your Firebase keys at the top of index.html.");
-  const slow = setTimeout(() => say("Still trying to connect. Check your internet connection. If this is the first time, check the Firestore database has been created and the keys are right."), 10000);
+    return say("Presque prêt : la page n'est pas encore reliée à Firebase. Colle tes clés Firebase en haut du fichier index.html.");
+  const slow = setTimeout(() => say("Connexion toujours en cours. Vérifie ta connexion internet. Si c'est la première fois, vérifie que la base Firestore existe et que les clés sont correctes."), 10000);
   try {
     const [{ initializeApp }, firestore] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js")]);
     fs = firestore;
@@ -781,7 +782,7 @@ async function start() {
   } catch (err) {
     console.error(err);
     clearTimeout(slow);
-    return say("Couldn't load Firebase. Check your connection or ad blocker, then refresh the page.");
+    return say("Impossible de charger Firebase. Vérifie ta connexion ou ton bloqueur de publicités, puis actualise la page.");
   }
   for (const s of SLOTS) fs.onSnapshot(fs.doc(db, "availability", s), { includeMetadataChanges: true }, snap => {
     const { fromCache, hasPendingWrites } = snap.metadata;
@@ -794,8 +795,8 @@ async function start() {
     clearTimeout(slow);
     show("loading");
     say(err.code === "permission-denied"
-      ? "The database refused access. Check that the security rules were pasted and published."
-      : "Lost the connection to the database. Refresh the page to try again.");
+      ? "La base de données a refusé l'accès. Vérifie que les règles de sécurité sont collées et publiées."
+      : "Connexion à la base de données perdue. Actualise la page pour réessayer.");
   });
 }
 
@@ -805,7 +806,7 @@ $("tip").querySelector("button").onclick = hideTip;
 buildCalendar();
 $("gateForm").onsubmit = e => {
   e.preventDefault();
-  if ($("passcode").value !== CONFIG.passcode) { $("gateError").textContent = "That's not the passcode. Try again."; return; }
+  if ($("passcode").value !== CONFIG.passcode) { $("gateError").textContent = "Ce n'est pas le bon code. Réessaie."; return; }
   store.set("passcode", CONFIG.passcode);
   start();
 };
