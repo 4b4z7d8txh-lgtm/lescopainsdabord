@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Les copains d'abord</title>
+
+<script>
+/* =====================================================================
+   1. FIREBASE CONFIG: PASTE YOUR KEYS HERE
+   Firebase console > Project settings > Your apps > SDK setup > Config.
+   Replace each PASTE_... value, keeping the quotes and commas.
+   ===================================================================== */
+window.FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_AUTH_DOMAIN",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+/* =====================================================================
+   2. GROUP SETTINGS
+   The passcode is a basic gate only: anyone can read it in this file.
+   ===================================================================== */
+window.CONFIG = {
+  groupName: "Les copains d'abord",
+  passcode: "F@rr@tt43v3r",
+  colours: ["#E07A3F", "#1FA37A", "#D184B4", "#5FB4E5"], // one per person, #RRGGBB
+  timeZone: "Europe/London"
+};
+</script>
+
+<style>
+:root {
+  --ink: #17233b; --soft: #55617a; --line: #d9dee8; --bg: #f3f5f9; --card: #fff;
+  --blue: #0b5cad; --gold: #f2b01e; --maybe: #ffe7a8; --maybe-line: #e3b647; --busy: #4a4f5c;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.35rem; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.muted { color: var(--soft); font-size: .9rem; }
+.btn { min-height: 42px; padding: 8px 14px; border: 1px solid #b9c2d3; border-radius: 10px; background: #fff; font-weight: 600; }
+.btn:hover { border-color: var(--blue); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.link { background: none; border: 0; padding: 6px 2px; color: var(--blue); text-decoration: underline; font-size: .9rem; }
+
+/* Gate and name screens */
+.screen { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.screen .card { width: min(420px, 100%); display: grid; gap: 14px; padding: 24px; }
+.screen form { display: grid; gap: 10px; }
+.screen label { font-weight: 600; }
+.screen input { min-height: 46px; padding: 8px 12px; border: 1px solid #8d99af; border-radius: 10px; width: 100%; }
+.error { color: #a3260a; font-weight: 600; }
+.names { display: grid; gap: 8px; }
+.names .btn { display: flex; align-items: center; gap: 10px; text-align: left; }
+
+/* Header */
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 14px; }
+header h1 { margin-right: auto; }
+#sync { font-size: .9rem; color: var(--soft); }
+.dot { width: 28px; height: 28px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; color: #101828; font-size: .8rem; font-weight: 700; }
+details.card { padding: 10px 16px; margin-bottom: 12px; }
+details summary { cursor: pointer; font-weight: 600; }
+details ul { margin: 8px 0 4px; padding-left: 20px; }
+
+/* Sticky switcher */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 8px; padding-block: 8px; }
+.seg { display: flex; background: #e2e7f0; border-radius: 11px; padding: 3px; }
+.seg button { border: 0; background: none; border-radius: 9px; padding: 8px 12px; min-height: 40px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px #17233b40; }
+.bar a { margin-left: auto; color: var(--blue); font-weight: 600; padding: 8px 0; }
+
+/* Layout */
+.layout { display: grid; gap: 16px; padding-block: 14px 80px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .88rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-style: normal; font-size: .75rem; font-weight: 700; border: 1px solid var(--line); background: #fff; }
+.months { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.month { padding: 12px; }
+.month-head { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.dow { text-align: center; font-size: .78rem; color: var(--soft); padding: 4px 0; }
+aside { display: grid; gap: 16px; align-content: start; scroll-margin-top: 66px; }
+@media (min-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 370px; }
+  .bar a { display: none; }
+  aside { position: sticky; top: 72px; max-height: calc(100vh - 84px); overflow-y: auto; }
+}
+
+/* Day cells. Every state has an icon or number as well as a colour. */
+.day { position: relative; min-width: 0; height: 46px; padding: 3px 0 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; line-height: 1.15; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.day b { font-weight: 600; font-size: .92rem; }
+.day small { font-size: .74rem; font-weight: 700; min-height: 1em; pointer-events: none; }
+.day b { pointer-events: none; }
+.day.we { background: #eef2f8; }
+.day:disabled { background: none; border-color: transparent; color: #7c879b; cursor: default; }
+.day.today b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.day.free, .legend .free { background: var(--blue); border-color: var(--blue); color: #fff; }
+.day.maybe, .legend .maybe { background: repeating-linear-gradient(135deg, var(--maybe) 0 6px, #fff6dc 6px 12px); border-color: var(--maybe-line); color: #3a2c00; }
+.day.busy, .legend .busy { background: var(--busy); border-color: var(--busy); color: #fff; }
+.h1 { background: #e3eefa !important; } .h2 { background: #b9d5f1 !important; }
+.h3 { background: #82b3e3 !important; } .h4 { background: #1767b5 !important; color: #fff; }
+.day.all, .legend .all { background: #06294f !important; color: #fff; border-color: #06294f; box-shadow: 0 0 0 3px var(--gold); z-index: 1; }
+.day.all::after { content: "★"; position: absolute; top: -7px; right: -4px; color: #17233b; background: var(--gold); border-radius: 50%; width: 16px; height: 16px; font-size: 10px; line-height: 16px; text-align: center; }
+.day.picked { outline: 3px dashed #b03a06; outline-offset: 1px; z-index: 2; }
+.day.drag { outline: 2px solid var(--gold); outline-offset: 0; }
+
+/* Trip length and best dates */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.row label { display: inline-flex; align-items: center; gap: 8px; }
+select { min-height: 42px; border: 1px solid #8d99af; border-radius: 9px; background: #fff; padding: 4px 8px; }
+select:disabled { opacity: .5; }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
+.prefs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.prefs li { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.prefs li span:last-child { margin-left: auto; white-space: nowrap; }
+.overlap { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #e8f0fa; }
+.overlap.none { background: #fff1cf; }
+#best { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+#best button { width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+#best button:hover { border-color: var(--blue); }
+#best .full { border: 2px solid var(--gold); }
+#best .top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+#best .top span:last-child { white-space: nowrap; }
+
+/* Day details: beside the day on desktop, bottom sheet on phones */
+#tip { position: fixed; z-index: 20; width: 250px; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 14px; font-size: .92rem; pointer-events: none; box-shadow: 0 8px 24px #17233b55; }
+#tip p { overflow-wrap: anywhere; margin-top: 4px; }
+#tip button { display: none; }
+@media (max-width: 700px) {
+  #tip { inset: auto 12px 12px !important; width: auto; pointer-events: auto; padding-right: 56px; }
+  #tip button { display: block; position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; background: none; border: 0; color: #fff; font-size: 1.2rem; }
+}
+#toast { position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: var(--ink); color: #fff; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+#toast button { background: none; border: 0; color: #ffd36b; font-weight: 700; min-height: 40px; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<main id="gate" class="screen" hidden>
+  <div class="card">
+    <h1 class="group-name"></h1>
+    <form id="gateForm">
+      <label for="passcode">Group passcode</label>
+      <input id="passcode" type="password" autocomplete="off" autocapitalize="none" required>
+      <p id="gateError" class="error" role="alert"></p>
+      <button class="btn primary">Enter</button>
+    </form>
+  </div>
+</main>
+
+<main id="loading" class="screen" hidden>
+  <div class="card">
+    <h1 class="group-name"></h1>
+    <p id="loadingText" role="status">Loading the group calendar…</p>
+  </div>
+</main>
+
+<main id="join" class="screen" hidden>
+  <div class="card">
+    <h1>Who are you?</h1>
+    <div id="existing">
+      <p class="muted" style="margin-bottom:8px">Already joined? Tap your name.</p>
+      <div id="existingNames" class="names"></div>
+    </div>
+    <form id="joinForm">
+      <label for="nameInput">New here? Type your name</label>
+      <input id="nameInput" maxlength="20" autocomplete="given-name" required>
+      <button class="btn primary">Join the group</button>
+    </form>
+    <p id="fullNote" class="muted">All 4 places are taken, so pick your name above.</p>
+    <p id="joinError" class="error" role="alert"></p>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <header><div class="wrap">
+    <h1 class="group-name"></h1>
+    <span id="sync" role="status"></span>
+    <span id="meLabel"></span>
+    <span><button class="link" id="renameBtn">Rename</button> <button class="link" id="switchBtn">Not you?</button></span>
+  </div></header>
+
+  <div class="wrap">
+    <details class="card" id="help">
+      <summary>How to use</summary>
+      <ul>
+        <li><b>Mark your days:</b> tap a day to go Free, Maybe, Busy, then blank again.</li>
+        <li><b>On a computer:</b> click and drag to mark several days at once.</li>
+        <li><b>Set your trip length</b> so the app knows how long you'd like to go for.</li>
+        <li><b>Group view</b> shows how many of the 4 are free. A gold ring and star means everyone.</li>
+        <li><b>Best dates</b> lists the top options. Tap one to see it on the calendar.</li>
+      </ul>
+      <p class="muted">Everything saves by itself, and everyone sees changes straight away.</p>
+    </details>
+  </div>
+
+  <div class="bar"><div class="wrap">
+    <div class="seg" role="group" aria-label="Calendar view">
+      <button id="viewMine" aria-pressed="true">My availability</button>
+      <button id="viewGroup" aria-pressed="false">Group view</button>
+    </div>
+    <a href="#side">Best dates</a>
+  </div></div>
+
+  <div class="wrap layout">
+    <main>
+      <div class="tools">
+        <button class="btn" id="weekendsBtn">Mark all weekends free</button>
+        <div class="legend" id="legendMine">
+          <span><i class="free">✓</i>Free</span><span><i class="maybe">?</i>Maybe</span>
+          <span><i class="busy">✕</i>Busy</span><span><i></i>Unmarked</span>
+        </div>
+        <div class="legend" id="legendGroup" hidden>
+          <span><i class="h1">1</i><i class="h2">2</i><i class="h3">3</i> people free (maybe = ½)</span>
+          <span><i class="all">★</i>All 4 free</span>
+        </div>
+      </div>
+      <div class="months" id="months"></div>
+    </main>
+
+    <aside id="side">
+      <section class="card">
+        <h2>Preferred trip length</h2>
+        <div class="row">
+          <label>From <select id="prefMin"></select></label>
+          <label>to <select id="prefMax"></select> days</label>
+        </div>
+        <div class="row"><label><input type="checkbox" id="prefFlex"> Flexible, any length suits me</label></div>
+        <ul class="prefs" id="prefs"></ul>
+        <div class="overlap" id="overlap"></div>
+      </section>
+
+      <section class="card">
+        <h2>Best dates</h2>
+        <div class="row">
+          <label>Trip length <select id="tripMin" aria-label="Trip length, minimum days"></select></label>
+          <label>to <select id="tripMax" aria-label="Trip length, maximum days"></select> days</label>
+          <button class="link" id="tripReset">Use group overlap</button>
+        </div>
+        <div class="row"><label><input type="checkbox" id="weekendOnly"> Weekends only</label></div>
+        <p class="muted" id="weekendNote" hidden>1 or 2 days: Saturday and Sunday only. 3 or more: must include a full weekend.</p>
+        <div class="row"><label><input type="checkbox" id="hideOverlaps" checked> Hide near-duplicates</label></div>
+        <ol id="best"></ol>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="tip" hidden><button aria-label="Close">✕</button><div id="tipBody" role="status"></div></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script type="module">
+const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
+const { CONFIG, FIREBASE_CONFIG } = window;
+const SLOTS = ["p1", "p2", "p3", "p4"];
+const SIZE = SLOTS.length;
+const NEXT = { "": "free", free: "maybe", maybe: "busy", busy: "" };
+const ICON = { "": "", free: "✓", maybe: "?", busy: "✕" };
+const LABEL = { "": "Unmarked", free: "Free", maybe: "Maybe", busy: "Busy" };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls = "", text = "") => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.textContent = text;           // textContent only: names are never treated as HTML
+  return e;
+};
+const store = {                   // localStorage can be blocked in private browsing
+  get(k) { try { return localStorage.getItem("copains." + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("copains." + k, v); } catch {} },
+  del(k) { try { localStorage.removeItem("copains." + k); } catch {} }
+};
+
+/* ---------- Dates: plain YYYY-MM-DD strings, so no clock-change bugs ---------- */
+const toDate = iso => new Date(iso + "T00:00:00Z");
+const toIso = d => d.toISOString().slice(0, 10);
+const addDays = (iso, n) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const weekday = iso => (toDate(iso).getUTCDay() + 6) % 7;   // Monday = 0
+const isWeekend = iso => weekday(iso) > 4;
+const fmt = (iso, opts) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts }).format(toDate(iso));
+const longDate = iso => fmt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+function londonToday() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: CONFIG.timeZone, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function windowDays(start) {      // today up to the day before the same date next year
+  const end = `${+start.slice(0, 4) + 1}${start.slice(4)}`.replace("-02-29", "-03-01");
+  const out = [];
+  for (let d = start; d < end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+/* ---------- State ---------- */
+const people = { p1: null, p2: null, p3: null, p4: null };
+const meta = {};                  // sync details for each document
+let db, fs;                       // Firestore connection and SDK functions
+let me = null;                    // my slot, e.g. "p2"
+let identified = false;
+let view = "mine";
+let tripManual = null;            // [min, max] once changed by hand
+let picked = null;                // [start, end] chosen in Best dates
+let drag = null;                  // { from, to, status }
+let today = londonToday();
+let days = windowDays(today);
+let cells = new Map();
+
+const joined = () => SLOTS.filter(s => people[s]);
+const statusOf = (slot, iso) => {
+  const v = people[slot]?.dates?.[iso];
+  return Object.hasOwn(LABEL, v ?? "") ? v ?? "" : "";
+};
+const colourOf = slot => /^#[0-9a-f]{6}$/i.test(people[slot]?.colour) ? people[slot].colour : "#cccccc";
+const plural = n => `${n} day${n === 1 ? "" : "s"}`;
+const rangeText = (a, b) => a === b ? plural(a) : `${a}-${b} days`;
+const between = (a, b) => a <= b ? [a, b] : [b, a];
+
+/* ---------- Trip length ---------- */
+const prefOf = s => people[s].flexible ? [1, 14] : [people[s].minDays, people[s].maxDays];
+
+function groupLength() {
+  const who = joined(), prefs = who.map(prefOf);
+  const lo = Math.max(1, ...prefs.map(p => p[0])), hi = Math.min(14, ...prefs.map(p => p[1]));
+  if (lo <= hi) return { ok: true, lo, hi };
+  // No overlap: the length suiting most people, then the one asking the rest to bend least.
+  let best = null;
+  for (let n = 1; n <= 14; n++) {
+    const gaps = prefs.map(([a, b]) => Math.max(a - n, n - b, 0));
+    const suits = gaps.filter(g => !g).length, gap = gaps.reduce((x, y) => x + y, 0);
+    if (!best || suits > best.suits || (suits === best.suits && gap < best.gap))
+      best = { ok: false, lo: n, hi: n, suits, gap, bend: who.filter((_, i) => gaps[i]) };
+  }
+  return best;
+}
+const tripLength = () => { const g = groupLength(); return tripManual ?? [g.lo, g.hi]; };
+
+/* ---------- Best dates ---------- */
+function weekendFits(start, len) {
+  if (len === 1) return isWeekend(start);
+  if (len === 2) return weekday(start) === 5;
+  return (5 - weekday(start) + 7) % 7 + 2 <= len;   // a full Sat + Sun falls inside
+}
+function bestRanges([min, max], weekendOnly, hideOverlaps) {
+  const all = [];
+  days.forEach((start, i) => {
+    let who = joined().map(slot => ({ slot, maybe: 0 }));
+    for (let len = 1; len <= max && i + len <= days.length; len++) {
+      const iso = days[i + len - 1];
+      who = who.flatMap(p => {
+        const s = statusOf(p.slot, iso);
+        return s === "free" ? [p] : s === "maybe" ? [{ slot: p.slot, maybe: p.maybe + 1 }] : [];
+      });
+      if (!who.length) break;
+      if (len < min || (weekendOnly && !weekendFits(start, len))) continue;
+      all.push({ start, end: iso, len, who: who.map(p => p.slot), maybe: who.reduce((n, p) => n + p.maybe, 0) });
+    }
+  });
+  // Most people, then fewest maybes, then earliest. Same start: longer trip first.
+  all.sort((a, b) => b.who.length - a.who.length || a.maybe - b.maybe ||
+    (a.start < b.start ? -1 : a.start > b.start ? 1 : b.len - a.len));
+  const out = [];
+  for (const r of all) {
+    if (out.length === 10) break;
+    const dup = hideOverlaps && out.some(o => o.start <= r.end && r.start <= o.end && o.who.join() === r.who.join());
+    if (!dup) out.push(r);
+  }
+  return out;
+}
+
+/* ---------- Saving ---------- */
+function saveError(err) {
+  console.error(err);
+  toast(err.code === "permission-denied"
+    ? "Not saved: the database refused the change. Check the security rules."
+    : "Not saved. Check your connection and try again.");
+}
+function savePrefs(patch) {
+  fs.updateDoc(fs.doc(db, "availability", me), patch).catch(saveError);
+}
+function saveDates(changes) {     // { "2027-01-02": "free", "2027-01-03": "" }
+  const args = [], updated = {};
+  const mine = people[me].dates ?? {};
+  for (const d of Object.keys(mine)) if (d < today) changes[d] = "";   // tidy up past days
+  for (const [d, s] of Object.entries(changes))
+    if ((mine[d] ?? "") !== s) {
+      args.push(new fs.FieldPath("dates", d), s || fs.deleteField());
+      updated[d] = s;
+    }
+  if (args.length) {
+    fs.updateDoc(fs.doc(db, "availability", me), ...args).catch(saveError);
+    people[me] = { ...people[me], dates: { ...mine, ...updated } };   // show it at once; Firestore then confirms
+    render();
+  }
+  return args.length / 2;
+}
+function saveWithUndo(changes, message) {
+  const before = Object.fromEntries(Object.keys(changes).map(d => [d, statusOf(me, d)]));
+  const slot = me;
+  if (saveDates(changes)) toast(message, () => { if (me === slot) saveDates(before); });
+  else toast("Nothing to change.");
+}
+
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// Joining and renaming use a transaction so two people can't take the same place or name.
+async function claimName(raw, renameSlot = null) {
+  const name = raw.trim().slice(0, 20);
+  if (!name) throw new Error("Please type a name.");
+  let slot, data;
+  await fs.runTransaction(db, async tx => {
+    const docs = [];
+    for (const s of SLOTS) docs.push(await tx.get(fs.doc(db, "availability", s)));
+    if (docs.some((d, i) => d.exists() && SLOTS[i] !== renameSlot && sameName(d.data().name, name)))
+      throw new Error("That name is already taken. If it's you, tap it in the list.");
+    if (renameSlot) return void tx.update(fs.doc(db, "availability", renameSlot), { name });
+    const i = docs.findIndex(d => !d.exists());
+    if (i < 0) throw new Error("The group already has 4 people.");
+    slot = SLOTS[i];
+    data = { name, colour: CONFIG.colours[i], minDays: 1, maxDays: 14, flexible: true, dates: {} };
+    tx.set(fs.doc(db, "availability", slot), data);
+  });
+  if (renameSlot) store.set("name", name);
+  else { people[slot] ??= data; setMe(slot); }
+}
+function setMe(slot) {
+  me = slot;
+  store.set("slot", slot);
+  store.set("name", people[slot].name);
+  $("help").open = !Object.keys(people[slot].dates ?? {}).length;
+  view = "mine";
+  render();
+}
+function forgetMe() {
+  me = null;
+  store.del("slot"); store.del("name");
+  $("joinError").textContent = $("nameInput").value = "";
+  render();
+}
+const friendly = err => err.code ? "Couldn't reach the database. Check your connection and try again." : err.message;
+
+/* ---------- Drawing ---------- */
+function buildCalendar() {
+  cells = new Map();
+  const inWindow = new Set(days);
+  const months = [...new Set(days.map(d => d.slice(0, 7)))];
+  $("months").replaceChildren(...months.map(m => {
+    const card = el("section", "card month");
+    const head = el("div", "month-head");
+    const title = fmt(m + "-01", { month: "long", year: "numeric" });
+    const clear = el("button", "link clear", "Clear my month");
+    clear.setAttribute("aria-label", `Clear my month: ${title}`);
+    clear.onclick = () => saveWithUndo(
+      Object.fromEntries(days.filter(d => d.startsWith(m)).map(d => [d, ""])), `${title} cleared.`);
+    head.append(el("h2", "", title), clear);
+    const grid = el("div", "week");
+    for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(el("span", "dow", d));
+    for (let iso = m + "-01"; iso.startsWith(m); iso = addDays(iso, 1)) {
+      const b = el("button", "day");
+      b.type = "button";
+      b.append(el("b", "", String(+iso.slice(8))), el("small"));
+      if (iso.endsWith("-01")) b.style.gridColumnStart = weekday(iso) + 1;
+      if (inWindow.has(iso)) {
+        b.dataset.date = iso;
+        b.tabIndex = iso === today ? 0 : -1;       // arrow keys move between days
+        cells.set(iso, { b, small: b.lastChild, label: longDate(iso) });
+      } else b.disabled = true;
+      grid.append(b);
+    }
+    card.append(head, grid);
+    return card;
+  }));
+}
+
+function groupDay(iso) {
+  const by = { free: [], maybe: [], busy: [], "": [] };
+  for (const s of joined()) by[statusOf(s, iso)].push(people[s].name);
+  return { by, score: by.free.length + by.maybe.length / 2 };
+}
+const halves = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);
+
+function paint() {
+  const range = drag && between(drag.from, drag.to);
+  for (const [iso, { b, small, label }] of cells) {
+    let cls = "day" + (isWeekend(iso) ? " we" : "") + (iso === today ? " today" : "");
+    if (view === "mine") {
+      const dragging = range && iso >= range[0] && iso <= range[1];
+      const s = dragging ? drag.status : statusOf(me, iso);
+      if (s) cls += " " + s;
+      if (dragging) cls += " drag";
+      small.textContent = ICON[s];
+      b.setAttribute("aria-label", `${label}: ${LABEL[s]}`);
+    } else {
+      const { by, score } = groupDay(iso);
+      const all = by.free.length === SIZE;
+      if (all) cls += " all";
+      else if (score) cls += " h" + Math.ceil(score);
+      if (picked && iso >= picked[0] && iso <= picked[1]) cls += " picked";
+      small.textContent = score || by.busy.length ? `${halves(score)}/${SIZE}` : "";
+      b.setAttribute("aria-label", `${label}: ${by.free.length} of ${SIZE} free, ${by.maybe.length} maybe, ${by.busy.length} busy`);
+    }
+    if (b.className !== cls) b.className = cls;
+  }
+}
+
+function dot(slot) {
+  const d = el("span", "dot", [...people[slot].name.trim()][0]?.toUpperCase());
+  d.style.background = colourOf(slot);
+  d.setAttribute("aria-hidden", "true");
+  return d;
+}
+
+function renderPrefs() {
+  const p = people[me];
+  $("prefMin").value = p.minDays; $("prefMax").value = p.maxDays; $("prefFlex").checked = p.flexible;
+  $("prefMin").disabled = $("prefMax").disabled = p.flexible;
+  $("prefs").replaceChildren(...SLOTS.map(s => {
+    const li = el("li");
+    if (people[s]) li.append(dot(s), el("span", "", people[s].name + (s === me ? " (you)" : "")),
+      el("span", "", people[s].flexible ? "Flexible" : rangeText(...prefOf(s))));
+    else li.append(el("span", "muted", "Free place, waiting for someone to join"), el("span"));
+    return li;
+  }));
+  const g = groupLength(), n = joined().length;
+  const box = $("overlap");
+  box.className = "overlap" + (g.ok ? "" : " none");
+  const lines = [];
+  if (g.ok) lines.push(el("b", "", `Group overlap: ${g.lo === 1 && g.hi === 14 ? "any length" : rangeText(g.lo, g.hi)}`));
+  else {
+    lines.push(el("b", "", `No overlap. Closest compromise: ${plural(g.lo)}`));
+    lines.push(el("p", "muted", `Suits ${g.suits} of ${n}. Outside the range of ${g.bend.map(s => `${people[s].name} (${rangeText(...prefOf(s))})`).join(", ")}.`));
+  }
+  if (n < SIZE) lines.push(el("p", "muted", `Based on the ${n} of ${SIZE} who have joined.`));
+  box.replaceChildren(...lines);
+}
+
+function niceRange(a, b) {
+  const o = { weekday: "short", day: "numeric", month: "short" }, y = { ...o, year: "numeric" };
+  const text = (d, opts) => fmt(d, opts).replaceAll(",", "");
+  if (a === b) return text(a, y);
+  return `${text(a, a.slice(0, 4) === b.slice(0, 4) ? o : y)} – ${text(b, y)}`;
+}
+function missingText(r) {
+  const out = SLOTS.filter(s => people[s] && !r.who.includes(s)).map(s => {
+    for (let d = r.start; d <= r.end; d = addDays(d, 1)) if (statusOf(s, d) === "busy") return `${people[s].name} (busy)`;
+    return `${people[s].name} (not all days marked)`;
+  });
+  const empty = SIZE - joined().length;
+  if (empty) out.push(`${empty} not joined yet`);
+  return out.length ? "Missing: " + out.join(", ") : "Nobody missing";
+}
+function renderBest() {
+  const trip = tripLength();
+  [$("tripMin").value, $("tripMax").value] = trip;
+  $("tripReset").hidden = !tripManual;
+  $("weekendNote").hidden = !$("weekendOnly").checked;
+  const list = bestRanges(trip, $("weekendOnly").checked, $("hideOverlaps").checked);
+  if (!list.length) {
+    $("best").replaceChildren(el("li", "muted", "No matching dates yet. Mark more days as free, or try a different trip length."));
+    return;
+  }
+  $("best").replaceChildren(...list.map(r => {
+    const li = el("li"), b = el("button", r.who.length === SIZE ? "full" : "");
+    const top = el("span", "top");
+    top.append(el("span", "", niceRange(r.start, r.end)),
+      el("span", "", `${r.who.length === SIZE ? "★ " : ""}${r.who.length}/${SIZE} ${r.maybe ? "available" : "free"}`));
+    b.append(top, el("span", "muted", plural(r.len) + (r.maybe ? `, ${r.maybe} maybe${r.maybe > 1 ? "s" : ""}` : "")),
+      el("span", "muted", missingText(r)));
+    b.onclick = () => {
+      picked = [r.start, r.end]; view = "group"; render();
+      cells.get(r.start)?.b.scrollIntoView({ block: "center",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    li.append(b);
+    return li;
+  }));
+}
+
+function renderSync() {
+  const m = Object.values(meta);
+  const offline = m.some(x => x.fromCache), pending = m.some(x => x.hasPendingWrites);
+  $("sync").textContent = offline ? (pending ? "⚠ Offline, changes not saved yet" : "⚠ Offline") : pending ? "Saving…" : "✓ Up to date";
+}
+
+function show(screen) {
+  for (const s of ["gate", "loading", "join", "app"]) $(s).hidden = s !== screen;
+}
+function render() {
+  const loaded = SLOTS.every(s => meta[s]?.seen);
+  if (!loaded) return show("loading");
+  if (!identified) {              // recognise this device once, at start-up
+    identified = true;
+    const s = store.get("slot");
+    if (SLOTS.includes(s) && people[s] && sameName(people[s].name, store.get("name") ?? "")) return setMe(s);
+  }
+  if (me && !people[me]) return forgetMe();   // removed in the Firebase console
+  if (!me) {
+    const list = joined();
+    $("existing").hidden = !list.length;
+    $("existingNames").replaceChildren(...list.map(s => {
+      const b = el("button", "btn");
+      b.append(dot(s), people[s].name);
+      b.onclick = () => setMe(s);
+      return b;
+    }));
+    $("joinForm").hidden = list.length === SIZE;
+    $("fullNote").hidden = list.length < SIZE;
+    hideTip();
+    return show("join");
+  }
+  show("app");
+  $("meLabel").textContent = `You are ${people[me].name}`;
+  $("viewMine").setAttribute("aria-pressed", view === "mine");
+  $("viewGroup").setAttribute("aria-pressed", view === "group");
+  $("legendMine").hidden = $("weekendsBtn").hidden = view !== "mine";
+  $("legendGroup").hidden = view !== "group";
+  document.querySelectorAll(".clear").forEach(b => { b.hidden = view !== "mine"; });
+  paint(); renderPrefs(); renderBest(); renderSync();
+  if (tipFor) showTip(tipFor);
+}
+
+/* ---------- Day details and messages ---------- */
+let tipFor = null;
+function showTip(iso) {
+  const cell = cells.get(iso);
+  if (view !== "group" || !cell) return hideTip();
+  tipFor = iso;
+  const { by } = groupDay(iso);
+  const lines = [el("b", "", cell.label)];
+  for (const [key, text] of [["free", "✓ Free"], ["maybe", "? Maybe"], ["busy", "✕ Busy"], ["", "Not marked"]])
+    if (by[key].length || key) lines.push(el("p", "", `${text}: ${by[key].join(", ") || "nobody"}`));
+  $("tipBody").replaceChildren(...lines);
+  const tip = $("tip");
+  tip.hidden = false;
+  const r = cell.b.getBoundingClientRect(), h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - 125, innerWidth - 258)) + "px";
+  tip.style.top = (r.top - h - 10 > 8 ? r.top - h - 10 : r.bottom + 10) + "px";
+}
+function hideTip() { tipFor = null; $("tip").hidden = true; }
+
+let toastTimer;
+function toast(text, undo) {
+  const [span, btn] = $("toast").children;
+  span.textContent = text;
+  btn.hidden = !undo;
+  btn.onclick = () => { $("toast").hidden = true; undo(); };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, undo ? 10000 : 5000);
+}
+
+/* ---------- Calendar input ---------- */
+const dayAt = target => target?.closest?.("[data-date]")?.dataset.date;
+const grid = $("months");
+let skipClick = false;            // a mouse press is handled by the drag code, not by "click"
+
+grid.addEventListener("pointerdown", e => {
+  skipClick = false;
+  const iso = dayAt(e.target);
+  if (!iso || view !== "mine" || e.pointerType !== "mouse" || e.button !== 0) return;
+  skipClick = true;
+  drag = { from: iso, to: iso, status: NEXT[statusOf(me, iso)] };
+  paint();
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const iso = dayAt(document.elementFromPoint(e.clientX, e.clientY));
+  if (iso && iso !== drag.to) { drag.to = iso; paint(); }
+});
+addEventListener("pointerup", () => {
+  if (!drag) return;
+  const { from, to, status } = drag, [a, b] = between(from, to);
+  drag = null;
+  const changes = Object.fromEntries(days.filter(d => d >= a && d <= b).map(d => [d, status]));
+  if (a === b) saveDates(changes);
+  else saveWithUndo(changes, `${plural(Object.keys(changes).length)} set to ${LABEL[status].toLowerCase()}.`);
+  paint();
+});
+addEventListener("pointercancel", () => { if (drag) { drag = null; paint(); } });
+
+grid.addEventListener("click", e => {
+  const iso = dayAt(e.target);
+  if (!iso) return;
+  if (view === "group") return showTip(iso);
+  if (skipClick && e.detail) return;
+  saveDates({ [iso]: NEXT[statusOf(me, iso)] });
+});
+grid.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && view === "group") { const d = dayAt(e.target); d ? showTip(d) : hideTip(); } });
+grid.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+grid.addEventListener("focusin", e => { if (view === "group" && e.target.matches(":focus-visible")) { const d = dayAt(e.target); if (d) showTip(d); } });
+grid.addEventListener("focusout", hideTip);
+grid.addEventListener("keydown", e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], iso = dayAt(e.target);
+  const next = step && iso && cells.get(addDays(iso, step));
+  if (!next) return;
+  e.preventDefault();
+  cells.get(iso).b.tabIndex = -1;
+  next.b.tabIndex = 0;
+  next.b.focus();
+});
+addEventListener("keydown", e => { if (e.key === "Escape") { hideTip(); if (drag) { drag = null; paint(); } } });
+addEventListener("scroll", () => { if (innerWidth > 700) hideTip(); }, { passive: true });
+document.addEventListener("click", e => { if (!grid.contains(e.target) && !$("tipBody").contains(e.target)) hideTip(); });
+
+/* ---------- Other controls ---------- */
+const options = id => $(id).replaceChildren(...Array.from({ length: 14 }, (_, i) => new Option(i + 1, i + 1)));
+["prefMin", "prefMax", "tripMin", "tripMax"].forEach(options);
+
+// If "from" ends up above "to", the one you didn't touch follows along.
+function readPair(minId, maxId, changed) {
+  let a = +$(minId).value, b = +$(maxId).value;
+  if (a > b) changed === minId ? b = a : a = b;
+  return [a, b];
+}
+for (const id of ["prefMin", "prefMax"]) $(id).onchange = () => {
+  const [minDays, maxDays] = readPair("prefMin", "prefMax", id);
+  savePrefs({ minDays, maxDays });
+};
+$("prefFlex").onchange = e => savePrefs({ flexible: e.target.checked });
+for (const id of ["tripMin", "tripMax"]) $(id).onchange = () => { tripManual = readPair("tripMin", "tripMax", id); renderBest(); };
+$("tripReset").onclick = () => { tripManual = null; renderBest(); };
+$("weekendOnly").onchange = $("hideOverlaps").onchange = renderBest;
+$("viewMine").onclick = () => { view = "mine"; picked = null; hideTip(); render(); };
+$("viewGroup").onclick = () => { view = "group"; render(); };
+$("weekendsBtn").onclick = () => saveWithUndo(
+  Object.fromEntries(days.filter(isWeekend).map(d => [d, "free"])), "All weekends marked free.");
+$("switchBtn").onclick = forgetMe;
+$("renameBtn").onclick = async () => {
+  const name = prompt("Your name", people[me].name);
+  if (name === null) return;
+  try { await claimName(name, me); } catch (err) { console.error(err); toast(friendly(err)); }
+};
+$("joinForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  btn.disabled = true;
+  $("joinError").textContent = "";
+  try { await claimName($("nameInput").value); }
+  catch (err) { console.error(err); $("joinError").textContent = friendly(err); }
+  btn.disabled = false;
+};
+addEventListener("beforeunload", e => { if (Object.values(meta).some(m => m.hasPendingWrites)) e.preventDefault(); });
+
+/* ---------- Start ---------- */
+function rollOver() {             // page left open past midnight, London time
+  const now = londonToday();
+  if (now === today) return;
+  today = now; days = windowDays(now); drag = null;
+  buildCalendar();
+  if (me) render();
+}
+setInterval(rollOver, 30000);
+document.addEventListener("visibilitychange", rollOver);
+
+async function start() {
+  show("loading");
+  const say = text => { $("loadingText").textContent = text; };
+  if (Object.values(FIREBASE_CONFIG).some(v => v.startsWith("PASTE_")))
+    return say("Almost there: this page isn't connected to Firebase yet. Paste your Firebase keys at the top of index.html.");
+  const slow = setTimeout(() => say("Still trying to connect. Check your internet connection. If this is the first time, check the Firestore database has been created and the keys are right."), 10000);
+  try {
+    const [{ initializeApp }, firestore] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js")]);
+    fs = firestore;
+    db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
+  } catch (err) {
+    console.error(err);
+    clearTimeout(slow);
+    return say("Couldn't load Firebase. Check your connection or ad blocker, then refresh the page.");
+  }
+  for (const s of SLOTS) fs.onSnapshot(fs.doc(db, "availability", s), { includeMetadataChanges: true }, snap => {
+    const { fromCache, hasPendingWrites } = snap.metadata;
+    meta[s] = { fromCache, hasPendingWrites, seen: meta[s]?.seen || !fromCache };
+    if (!fromCache || snap.exists()) people[s] = snap.data() ?? null;
+    if (SLOTS.every(x => meta[x]?.seen)) clearTimeout(slow);
+    render();
+  }, err => {
+    console.error(err);
+    clearTimeout(slow);
+    show("loading");
+    say(err.code === "permission-denied"
+      ? "The database refused access. Check that the security rules were pasted and published."
+      : "Lost the connection to the database. Refresh the page to try again.");
+  });
+}
+
+document.title = CONFIG.groupName;
+document.querySelectorAll(".group-name").forEach(e => { e.textContent = CONFIG.groupName; });
+$("tip").querySelector("button").onclick = hideTip;
+buildCalendar();
+$("gateForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("passcode").value !== CONFIG.passcode) { $("gateError").textContent = "That's not the passcode. Try again."; return; }
+  store.set("passcode", CONFIG.passcode);
+  start();
+};
+if (store.get("passcode") === CONFIG.passcode) start();
+else show("gate");
+</script>
+</body>
+</html>
