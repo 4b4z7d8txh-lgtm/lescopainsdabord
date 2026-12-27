@@ -131,9 +131,12 @@ aside { display: grid; gap: 16px; align-content: start; scroll-margin-top: 66px;
 /* Adding periods, and the list of periods */
 #mineTools { display: grid; gap: 14px; margin-bottom: 14px; }
 #periodForm { display: grid; gap: 12px; }
-.dates { display: flex; flex-wrap: wrap; gap: 10px; }
-.dates label { flex: 1 1 140px; display: grid; gap: 4px; font-weight: 600; }
-input[type=date] { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid #8d99af; border-radius: 9px; background: #fff; }
+.dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dates label { min-width: 0; font-weight: 600; }
+@media (max-width: 520px) { .dates { grid-template-columns: minmax(0, 1fr); } }
+/* iPhone Safari ignores the width of date fields unless their native look is turned off */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; margin-top: 4px; min-height: 44px; padding: 6px 10px; border: 1px solid #8d99af; border-radius: 9px; background: #fff; }
+input::-webkit-date-and-time-value { text-align: left; }
 #periodForm fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid #b9c2d3; border-radius: 10px; cursor: pointer; }
 .choice:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
