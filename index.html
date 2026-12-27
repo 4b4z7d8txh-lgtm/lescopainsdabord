@@ -35,7 +35,8 @@ window.CONFIG = {
   groupName: "Les copains d'abord",
   passcode: "F@rr@tt43v3r",
   colours: ["#E07A3F", "#1FA37A", "#D184B4", "#5FB4E5"], // one per person, #RRGGBB
-  timeZone: "Europe/London"
+  timeZone: "Europe/London",
+  lastDay: "2028-12-31" // the calendar always shows at least the next 12 months
 };
 </script>
 
@@ -97,7 +98,8 @@ details ul { margin: 8px 0 4px; padding-left: 20px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-style: normal; font-size: .75rem; font-weight: 700; border: 1px solid var(--line); background: #fff; }
 .months { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
-.month { padding: 12px; }
+.month { padding: 12px; scroll-margin-top: 70px; }
+.jump { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-weight: 600; }
 .month-head { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .dow { text-align: center; font-size: .78rem; color: var(--soft); padding: 4px 0; }
@@ -278,6 +280,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
         <span><i class="all">★</i>Les 4 libres</span>
         <span><b class="heart">♥</b>Jour préféré de quelqu'un</span>
       </div>
+      <label class="jump" id="jump">Aller à <select id="jumpTo"></select></label>
       <div class="months" id="months"></div>
     </main>
 
@@ -350,8 +353,9 @@ function londonToday() {
   }).formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
-function windowDays(start) {      // today up to the day before the same date next year
-  const end = `${+start.slice(0, 4) + 1}${start.slice(4)}`.replace("-02-29", "-03-01");
+function windowDays(start) {      // today up to CONFIG.lastDay, or 12 months if that is later
+  const year = `${+start.slice(0, 4) + 1}${start.slice(4)}`.replace("-02-29", "-03-01");
+  const last = addDays(CONFIG.lastDay, 1), end = last > year ? last : year;
   const out = [];
   for (let d = start; d < end; d = addDays(d, 1)) out.push(d);
   return out;
@@ -513,13 +517,18 @@ function buildCalendar() {
   const inWindow = new Set(days);
   for (const id of ["periodFrom", "periodTo"]) { $(id).min = today; $(id).max = days.at(-1); }
   const months = [...new Set(days.map(d => d.slice(0, 7)))];
+  const monthName = m => {
+    const text = fmt(m + "-01", { month: "long", year: "numeric" });
+    return text[0].toUpperCase() + text.slice(1);
+  };
+  $("jumpTo").replaceChildren(...months.map(m => new Option(monthName(m), m)));
   $("months").replaceChildren(...months.map(m => {
     const card = el("section", "card month");
+    card.id = "m" + m;
     const head = el("div", "month-head");
-    const month = fmt(m + "-01", { month: "long", year: "numeric" });
-    const title = month[0].toUpperCase() + month.slice(1);
+    const title = monthName(m);
     const clear = el("button", "link clear", "Effacer mon mois");
-    clear.setAttribute("aria-label", `Effacer mon mois : ${month}`);
+    clear.setAttribute("aria-label", `Effacer mon mois : ${title}`);
     clear.onclick = () => saveWithUndo(
       Object.fromEntries(days.filter(d => d.startsWith(m)).map(d => [d, ""])), `${title} : mois effacé.`);
     head.append(el("h2", "", title), clear);
@@ -733,7 +742,7 @@ function render() {
   $("showCalendar").setAttribute("aria-pressed", !listView);
   $("showList").setAttribute("aria-pressed", listView);
   $("periods").hidden = !listView;
-  $("months").hidden = view === "mine" && listView;
+  $("months").hidden = $("jump").hidden = view === "mine" && listView;
   $("legendGroup").hidden = view !== "group";
   document.querySelectorAll(".clear").forEach(b => { b.hidden = view !== "mine"; });
   paint(); renderPeriods(); renderPrefs(); renderBest(); renderSync();
@@ -842,6 +851,7 @@ $("tripReset").onclick = () => { tripManual = null; renderBest(); };
 $("weekendOnly").onchange = $("hideOverlaps").onchange = renderBest;
 $("viewMine").onclick = () => { view = "mine"; picked = null; hideTip(); render(); };
 $("viewGroup").onclick = () => { view = "group"; render(); };
+$("jumpTo").onchange = e => $("m" + e.target.value).scrollIntoView();
 $("weekendsBtn").onclick = () => saveWithUndo(
   Object.fromEntries(days.filter(d => isWeekend(d) && statusOf(me, d) !== "preferred").map(d => [d, "free"])), "Tous tes week-ends sont libres.");
 for (const [id, on] of [["showCalendar", false], ["showList", true]])
@@ -884,6 +894,21 @@ function rollOver() {             // page left open past midnight, London time
 }
 setInterval(rollOver, 30000);
 document.addEventListener("visibilitychange", rollOver);
+
+// Phones can keep showing an old copy of the page: load the newer one when there is one.
+async function updatePage() {
+  if (document.hidden || drag || $("periodFrom").value || Object.values(meta).some(m => m.hasPendingWrites)) return;
+  try {
+    const res = await fetch(location.pathname, { cache: "reload" });
+    const stamp = res.headers.get("last-modified");
+    if (!res.ok || !(Date.parse(stamp) > Date.parse(document.lastModified))) return;
+    if (sessionStorage.getItem("copains.updated") === stamp) return;   // tried already: never loop
+    sessionStorage.setItem("copains.updated", stamp);
+    location.reload();
+  } catch {}                      // offline: keep the page we have
+}
+document.addEventListener("visibilitychange", updatePage);
+updatePage();
 
 async function start() {
   show("loading");
