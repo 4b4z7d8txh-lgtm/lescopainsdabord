@@ -228,9 +228,9 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
     <details class="card" id="help">
       <summary>Mode d'emploi</summary>
       <ul>
-        <li><b>Ajoute une période :</b> choisis les dates, puis Libre, Préféré ou Occupé. « Vide » efface.</li>
+        <li><b>Ajoute une période :</b> choisis les dates, puis Libre, Préféré ou Occupé.</li>
         <li><b>Liste ou calendrier :</b> affiche tes périodes comme tu préfères. La liste permet de les supprimer.</li>
-        <li><b>Dans le calendrier :</b> touche un jour pour passer à Libre, Préféré, Occupé, puis de nouveau vide.</li>
+        <li><b>Dans le calendrier :</b> touche un jour plusieurs fois pour choisir Libre, Préféré ou Occupé. « Annuler » revient en arrière.</li>
         <li><b>Sur ordinateur :</b> clique et fais glisser pour remplir plusieurs jours d'un coup.</li>
         <li><b>Choisis ta durée de séjour</b> pour indiquer combien de nuits tu aimerais partir, de 1 à 5.</li>
         <li><b>Vue du groupe</b> montre combien de copains sur 4 sont libres. Un cadre doré avec une étoile : tout le monde est libre.</li>
@@ -261,7 +261,6 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
             <label class="choice"><input type="radio" name="status" value="free" checked><i class="free">✓</i>Libre</label>
             <label class="choice"><input type="radio" name="status" value="preferred"><i class="preferred">♥</i>Préféré</label>
             <label class="choice"><input type="radio" name="status" value="busy"><i class="busy">✕</i>Occupé</label>
-            <label class="choice"><input type="radio" name="status" value=""><i></i>Vide</label>
           </fieldset>
           <button class="btn primary">Ajouter</button>
         </form>
@@ -319,9 +318,9 @@ const { CONFIG, FIREBASE_CONFIG } = window;
 const SLOTS = ["p1", "p2", "p3", "p4"];
 const SIZE = SLOTS.length;
 const MAX_NIGHTS = 5;
-const NEXT = { "": "free", free: "preferred", preferred: "busy", busy: "" };
+const NEXT = { "": "free", free: "preferred", preferred: "busy", busy: "free" };
 const ICON = { "": "", free: "✓", preferred: "♥", busy: "✕" };
-const LABEL = { "": "Vide", free: "Libre", preferred: "Préféré", busy: "Occupé" };
+const LABEL = { "": "Non rempli", free: "Libre", preferred: "Préféré", busy: "Occupé" };
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls = "", text = "") => {
@@ -441,7 +440,7 @@ function bestRanges([minNights, maxNights], weekendOnly, hideOverlaps) {
 function saveError(err) {
   console.error(err);
   toast(err.code === "permission-denied"
-    ? "Non enregistré : la base de données a refusé la modification. Vérifie les règles de sécurité."
+    ? "Non enregistré : la base de données a refusé la modification. Les règles de sécurité Firebase doivent être mises à jour."
     : "Non enregistré. Vérifie ta connexion et réessaie.");
 }
 function savePrefs(patch) {
@@ -634,7 +633,19 @@ function myPeriods() {
 const daysBetween = (a, b) => days.filter(d => d >= a && d <= b);
 function setPeriod(a, b, status) {
   saveWithUndo(Object.fromEntries(daysBetween(a, b).map(d => [d, status])),
-    `${niceRange(a, b)} : ${LABEL[status].toLowerCase()}.`);
+    `${niceRange(a, b)} : ${status ? LABEL[status].toLowerCase() : "supprimé"}.`);
+}
+// Each tap moves a day to its next status. Undo goes back to how it was before the first tap.
+let lastTap = null;
+function tapDay(iso) {
+  const from = statusOf(me, iso), to = NEXT[from], slot = me;
+  const before = lastTap?.iso === iso && lastTap.to === from ? lastTap.before : from;
+  lastTap = { iso, to, before };
+  saveDates({ [iso]: to });
+  toast(`${niceRange(iso, iso)} : ${LABEL[to].toLowerCase()}.`, () => {
+    lastTap = null;
+    if (me === slot) saveDates({ [iso]: before });
+  });
 }
 function renderPeriods() {
   const mine = myPeriods();
@@ -737,7 +748,7 @@ function showTip(iso) {
   tipFor = iso;
   const { by } = groupDay(iso);
   const lines = [el("b", "", cell.label)];
-  for (const [key, text] of [["preferred", "♥ Préféré"], ["free", "✓ Libre"], ["busy", "✕ Occupé"], ["", "Vide"]])
+  for (const [key, text] of [["preferred", "♥ Préféré"], ["free", "✓ Libre"], ["busy", "✕ Occupé"], ["", "Non rempli"]])
     if (by[key].length || key) lines.push(el("p", "", `${text} : ${by[key].join(", ") || "personne"}`));
   $("tipBody").replaceChildren(...lines);
   const tip = $("tip");
@@ -781,7 +792,7 @@ addEventListener("pointerup", () => {
   if (!drag) return;
   const { from, to, status } = drag, [a, b] = between(from, to);
   drag = null;
-  if (a === b) saveDates({ [a]: status });
+  if (a === b) tapDay(a);
   else setPeriod(a, b, status);
   paint();
 });
@@ -792,7 +803,7 @@ grid.addEventListener("click", e => {
   if (!iso) return;
   if (view === "group") return showTip(iso);
   if (skipClick && e.detail) return;
-  saveDates({ [iso]: NEXT[statusOf(me, iso)] });
+  tapDay(iso);
 });
 grid.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && view === "group") { const d = dayAt(e.target); d ? showTip(d) : hideTip(); } });
 grid.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
