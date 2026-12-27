@@ -36,7 +36,7 @@ window.CONFIG = {
 <style>
 :root {
   --ink: #17233b; --soft: #55617a; --line: #d9dee8; --bg: #f3f5f9; --card: #fff;
-  --blue: #0b5cad; --gold: #f2b01e; --maybe: #ffe7a8; --maybe-line: #e3b647; --busy: #4a4f5c;
+  --blue: #0b5cad; --gold: #f2b01e; --free: #7fd3a1; --busy: #b3261e;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -85,7 +85,8 @@ details ul { margin: 8px 0 4px; padding-left: 20px; }
 
 /* Layout */
 .layout { display: grid; gap: 16px; padding-block: 14px 80px; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+#legendGroup { margin-bottom: 14px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .88rem; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-style: normal; font-size: .75rem; font-weight: 700; border: 1px solid var(--line); background: #fff; }
@@ -106,18 +107,37 @@ aside { display: grid; gap: 16px; align-content: start; scroll-margin-top: 66px;
 .day b { font-weight: 600; font-size: .92rem; }
 .day small { font-size: .74rem; font-weight: 700; min-height: 1em; pointer-events: none; }
 .day b { pointer-events: none; }
-.day.we { background: #eef2f8; }
+.dow:nth-child(6), .dow:nth-child(7) { font-weight: 700; color: var(--ink); }
 .day:disabled { background: none; border-color: transparent; color: #7c879b; cursor: default; }
 .day.today b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
-.day.free, .legend .free { background: var(--blue); border-color: var(--blue); color: #fff; }
-.day.maybe, .legend .maybe { background: repeating-linear-gradient(135deg, var(--maybe) 0 6px, #fff6dc 6px 12px); border-color: var(--maybe-line); color: #3a2c00; }
+.day.free, .legend .free { background: var(--free); border-color: #4fae78; color: #06301a; }
+.day.preferred, .legend .preferred { background: var(--blue); border-color: var(--blue); color: #fff; }
 .day.busy, .legend .busy { background: var(--busy); border-color: var(--busy); color: #fff; }
-.h1 { background: #e3eefa !important; } .h2 { background: #b9d5f1 !important; }
-.h3 { background: #82b3e3 !important; } .h4 { background: #1767b5 !important; color: #fff; }
-.day.all, .legend .all { background: #06294f !important; color: #fff; border-color: #06294f; box-shadow: 0 0 0 3px var(--gold); z-index: 1; }
+.h1 { background: #e2f5e9 !important; } .h2 { background: #b5e3c6 !important; } .h3 { background: #72c796 !important; }
+.day.nobody { background: #f9d8d4; }
+.day.all, .legend .all { background: #0a4a2a !important; color: #fff; border-color: #0a4a2a; box-shadow: 0 0 0 3px var(--gold); z-index: 1; }
+.day.liked::before, .heart { content: "♥"; color: #fff; background: var(--blue); border-radius: 50%; width: 16px; height: 16px; font-size: 10px; line-height: 16px; text-align: center; }
+.day.liked::before { position: absolute; top: -5px; left: -4px; z-index: 2; }
 .day.all::after { content: "★"; position: absolute; top: -7px; right: -4px; color: #17233b; background: var(--gold); border-radius: 50%; width: 16px; height: 16px; font-size: 10px; line-height: 16px; text-align: center; }
 .day.picked { outline: 3px dashed #b03a06; outline-offset: 1px; z-index: 2; }
 .day.drag { outline: 2px solid var(--gold); outline-offset: 0; }
+
+/* Adding periods, and the list of periods */
+#mineTools { display: grid; gap: 14px; margin-bottom: 14px; }
+#periodForm { display: grid; gap: 12px; }
+.dates { display: flex; flex-wrap: wrap; gap: 10px; }
+.dates label { flex: 1 1 140px; display: grid; gap: 4px; font-weight: 600; }
+input[type=date] { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid #8d99af; border-radius: 9px; background: #fff; }
+#periodForm fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid #b9c2d3; border-radius: 10px; cursor: pointer; }
+.choice:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+.choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+#periodForm .btn { justify-self: start; }
+#periods { display: grid; gap: 14px; }
+#periods ul { list-style: none; margin: 8px 0 0; padding: 0; }
+#periods li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+#periods li > span { flex: 1; }
+#periods h2 { display: flex; align-items: center; gap: 8px; }
 
 /* Trip length and best dates */
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -199,9 +219,11 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
     <details class="card" id="help">
       <summary>Mode d'emploi</summary>
       <ul>
-        <li><b>Indique tes jours :</b> touche un jour pour passer à Libre, Peut-être, Occupé, puis de nouveau vide.</li>
+        <li><b>Ajoute une période :</b> choisis les dates, puis Libre, Préféré ou Occupé. « Vide » efface.</li>
+        <li><b>Liste ou calendrier :</b> affiche tes périodes comme tu préfères. La liste permet de les supprimer.</li>
+        <li><b>Dans le calendrier :</b> touche un jour pour passer à Libre, Préféré, Occupé, puis de nouveau vide.</li>
         <li><b>Sur ordinateur :</b> clique et fais glisser pour remplir plusieurs jours d'un coup.</li>
-        <li><b>Choisis ta durée de séjour</b> pour indiquer combien de jours tu aimerais partir.</li>
+        <li><b>Choisis ta durée de séjour</b> pour indiquer combien de nuits tu aimerais partir, de 1 à 5.</li>
         <li><b>Vue du groupe</b> montre combien de copains sur 4 sont libres. Un cadre doré avec une étoile : tout le monde est libre.</li>
         <li><b>Meilleures dates</b> liste les meilleures options. Touche une option pour la voir sur le calendrier.</li>
       </ul>
@@ -219,16 +241,34 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
 
   <div class="wrap layout">
     <main>
-      <div class="tools">
-        <button class="btn" id="weekendsBtn">Tous mes week-ends libres</button>
-        <div class="legend" id="legendMine">
-          <span><i class="free">✓</i>Libre</span><span><i class="maybe">?</i>Peut-être</span>
-          <span><i class="busy">✕</i>Occupé</span><span><i></i>Non rempli</span>
+      <div id="mineTools">
+        <form id="periodForm" class="card">
+          <h2>Ajouter une période</h2>
+          <div class="dates">
+            <label>Du <input type="date" id="periodFrom" required></label>
+            <label>au <input type="date" id="periodTo" required></label>
+          </div>
+          <fieldset class="legend" aria-label="Disponibilité">
+            <label class="choice"><input type="radio" name="status" value="free" checked><i class="free">✓</i>Libre</label>
+            <label class="choice"><input type="radio" name="status" value="preferred"><i class="preferred">♥</i>Préféré</label>
+            <label class="choice"><input type="radio" name="status" value="busy"><i class="busy">✕</i>Occupé</label>
+            <label class="choice"><input type="radio" name="status" value=""><i></i>Vide</label>
+          </fieldset>
+          <button class="btn primary">Ajouter</button>
+        </form>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Affichage de mes périodes">
+            <button id="showCalendar">Calendrier</button>
+            <button id="showList">Liste</button>
+          </div>
+          <button class="btn" id="weekendsBtn">Tous mes week-ends libres</button>
         </div>
-        <div class="legend" id="legendGroup" hidden>
-          <span><i class="h1">1</i><i class="h2">2</i><i class="h3">3</i> personnes libres (peut-être = ½)</span>
-          <span><i class="all">★</i>Les 4 libres</span>
-        </div>
+        <div id="periods" hidden></div>
+      </div>
+      <div class="tools legend" id="legendGroup" hidden>
+        <span><i class="h1">1</i><i class="h2">2</i><i class="h3">3</i> personnes libres</span>
+        <span><i class="all">★</i>Les 4 libres</span>
+        <span><b class="heart">♥</b>Jour préféré de quelqu'un</span>
       </div>
       <div class="months" id="months"></div>
     </main>
@@ -238,7 +278,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
         <h2>Durée de séjour souhaitée</h2>
         <div class="row">
           <label>De <select id="prefMin"></select></label>
-          <label>à <select id="prefMax"></select> jours</label>
+          <label>à <select id="prefMax"></select> nuits</label>
         </div>
         <div class="row"><label><input type="checkbox" id="prefFlex"> Flexible, toutes les durées me vont</label></div>
         <ul class="prefs" id="prefs"></ul>
@@ -248,12 +288,12 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--blue); }
       <section class="card">
         <h2>Meilleures dates</h2>
         <div class="row">
-          <label>Durée <select id="tripMin" aria-label="Durée du séjour, minimum de jours"></select></label>
-          <label>à <select id="tripMax" aria-label="Durée du séjour, maximum de jours"></select> jours</label>
+          <label>Durée <select id="tripMin" aria-label="Durée du séjour, minimum de nuits"></select></label>
+          <label>à <select id="tripMax" aria-label="Durée du séjour, maximum de nuits"></select> nuits</label>
           <button class="link" id="tripReset">Reprendre la durée commune</button>
         </div>
         <div class="row"><label><input type="checkbox" id="weekendOnly"> Week-ends seulement</label></div>
-        <p class="muted" id="weekendNote" hidden>1 ou 2 jours : samedi et dimanche seulement. 3 jours ou plus : avec un week-end complet.</p>
+        <p class="muted" id="weekendNote" hidden>1 nuit : du samedi au dimanche. 2 nuits ou plus : avec un week-end complet.</p>
         <div class="row"><label><input type="checkbox" id="hideOverlaps" checked> Masquer les dates similaires</label></div>
         <ol id="best"></ol>
       </section>
@@ -269,9 +309,10 @@ const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
 const { CONFIG, FIREBASE_CONFIG } = window;
 const SLOTS = ["p1", "p2", "p3", "p4"];
 const SIZE = SLOTS.length;
-const NEXT = { "": "free", free: "maybe", maybe: "busy", busy: "" };
-const ICON = { "": "", free: "✓", maybe: "?", busy: "✕" };
-const LABEL = { "": "Non rempli", free: "Libre", maybe: "Peut-être", busy: "Occupé" };
+const MAX_NIGHTS = 5;
+const NEXT = { "": "free", free: "preferred", preferred: "busy", busy: "" };
+const ICON = { "": "", free: "✓", preferred: "♥", busy: "✕" };
+const LABEL = { "": "Vide", free: "Libre", preferred: "Préféré", busy: "Occupé" };
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls = "", text = "") => {
@@ -315,6 +356,7 @@ let db, fs;                       // Firestore connection and SDK functions
 let me = null;                    // my slot, e.g. "p2"
 let identified = false;
 let view = "mine";
+let listView = store.get("list") === "1";
 let tripManual = null;            // [min, max] once changed by hand
 let picked = null;                // [start, end] chosen in Best dates
 let drag = null;                  // { from, to, status }
@@ -329,19 +371,22 @@ const statusOf = (slot, iso) => {
 };
 const colourOf = slot => /^#[0-9a-f]{6}$/i.test(people[slot]?.colour) ? people[slot].colour : "#cccccc";
 const plural = n => `${n} jour${n === 1 ? "" : "s"}`;
-const rangeText = (a, b) => a === b ? plural(a) : `${a}-${b} jours`;
+const nights = n => `${n} nuit${n === 1 ? "" : "s"}`;
+const rangeText = (a, b) => a === b ? nights(a) : `${a}-${b} nuits`;
 const between = (a, b) => a <= b ? [a, b] : [b, a];
 
-/* ---------- Trip length ---------- */
-const prefOf = s => people[s].flexible ? [1, 14] : [people[s].minDays, people[s].maxDays];
+/* ---------- Trip length, in nights ----------
+   Stored as minDays and maxDays: a trip of 2 nights covers 3 days. */
+const toNights = d => Math.min(MAX_NIGHTS, Math.max(1, d - 1));
+const prefOf = s => people[s].flexible ? [1, MAX_NIGHTS] : [toNights(people[s].minDays), toNights(people[s].maxDays)];
 
 function groupLength() {
   const who = joined(), prefs = who.map(prefOf);
-  const lo = Math.max(1, ...prefs.map(p => p[0])), hi = Math.min(14, ...prefs.map(p => p[1]));
+  const lo = Math.max(1, ...prefs.map(p => p[0])), hi = Math.min(MAX_NIGHTS, ...prefs.map(p => p[1]));
   if (lo <= hi) return { ok: true, lo, hi };
   // No overlap: the length suiting most people, then the one asking the rest to bend least.
   let best = null;
-  for (let n = 1; n <= 14; n++) {
+  for (let n = 1; n <= MAX_NIGHTS; n++) {
     const gaps = prefs.map(([a, b]) => Math.max(a - n, n - b, 0));
     const suits = gaps.filter(g => !g).length, gap = gaps.reduce((x, y) => x + y, 0);
     if (!best || suits > best.suits || (suits === best.suits && gap < best.gap))
@@ -353,27 +398,26 @@ const tripLength = () => { const g = groupLength(); return tripManual ?? [g.lo, 
 
 /* ---------- Best dates ---------- */
 function weekendFits(start, len) {
-  if (len === 1) return isWeekend(start);
   if (len === 2) return weekday(start) === 5;
   return (5 - weekday(start) + 7) % 7 + 2 <= len;   // a full Sat + Sun falls inside
 }
-function bestRanges([min, max], weekendOnly, hideOverlaps) {
-  const all = [];
+function bestRanges([minNights, maxNights], weekendOnly, hideOverlaps) {
+  const all = [], min = minNights + 1, max = maxNights + 1;   // in days
   days.forEach((start, i) => {
-    let who = joined().map(slot => ({ slot, maybe: 0 }));
+    let who = joined().map(slot => ({ slot, liked: 0 }));
     for (let len = 1; len <= max && i + len <= days.length; len++) {
       const iso = days[i + len - 1];
       who = who.flatMap(p => {
         const s = statusOf(p.slot, iso);
-        return s === "free" ? [p] : s === "maybe" ? [{ slot: p.slot, maybe: p.maybe + 1 }] : [];
+        return s === "free" ? [p] : s === "preferred" ? [{ slot: p.slot, liked: p.liked + 1 }] : [];
       });
       if (!who.length) break;
       if (len < min || (weekendOnly && !weekendFits(start, len))) continue;
-      all.push({ start, end: iso, len, who: who.map(p => p.slot), maybe: who.reduce((n, p) => n + p.maybe, 0) });
+      all.push({ start, end: iso, len, who: who.map(p => p.slot), liked: who.reduce((n, p) => n + p.liked, 0) / len });
     }
   });
-  // Most people, then fewest maybes, then earliest. Same start: longer trip first.
-  all.sort((a, b) => b.who.length - a.who.length || a.maybe - b.maybe ||
+  // Most people, then the largest share of preferred days, then earliest. Same start: longer trip first.
+  all.sort((a, b) => b.who.length - a.who.length || b.liked - a.liked ||
     (a.start < b.start ? -1 : a.start > b.start ? 1 : b.len - a.len));
   const out = [];
   for (const r of all) {
@@ -433,7 +477,7 @@ async function claimName(raw, renameSlot = null) {
     const i = docs.findIndex(d => !d.exists());
     if (i < 0) throw new Error("Le groupe compte déjà 4 personnes.");
     slot = SLOTS[i];
-    data = { name, colour: CONFIG.colours[i], minDays: 1, maxDays: 14, flexible: true, dates: {} };
+    data = { name, colour: CONFIG.colours[i], minDays: 2, maxDays: MAX_NIGHTS + 1, flexible: true, dates: {} };
     tx.set(fs.doc(db, "availability", slot), data);
   });
   if (renameSlot) store.set("name", name);
@@ -459,6 +503,7 @@ const friendly = err => err.code ? "Impossible de joindre la base de données. V
 function buildCalendar() {
   cells = new Map();
   const inWindow = new Set(days);
+  for (const id of ["periodFrom", "periodTo"]) { $(id).min = today; $(id).max = days.at(-1); }
   const months = [...new Set(days.map(d => d.slice(0, 7)))];
   $("months").replaceChildren(...months.map(m => {
     const card = el("section", "card month");
@@ -490,11 +535,10 @@ function buildCalendar() {
 }
 
 function groupDay(iso) {
-  const by = { free: [], maybe: [], busy: [], "": [] };
+  const by = { preferred: [], free: [], busy: [], "": [] };
   for (const s of joined()) by[statusOf(s, iso)].push(people[s].name);
-  return { by, score: by.free.length + by.maybe.length / 2 };
+  return { by, score: by.free.length + by.preferred.length };   // preferred days are free days too
 }
-const halves = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);
 
 function paint() {
   const range = drag && between(drag.from, drag.to);
@@ -509,12 +553,13 @@ function paint() {
       b.setAttribute("aria-label", `${label} : ${LABEL[s]}`);
     } else {
       const { by, score } = groupDay(iso);
-      const all = by.free.length === SIZE;
-      if (all) cls += " all";
-      else if (score) cls += " h" + Math.ceil(score);
+      if (score === SIZE) cls += " all";
+      else if (score) cls += " h" + score;
+      else if (by.busy.length) cls += " nobody";
+      if (by.preferred.length) cls += " liked";
       if (picked && iso >= picked[0] && iso <= picked[1]) cls += " picked";
-      small.textContent = score || by.busy.length ? `${halves(score)}/${SIZE}` : "";
-      b.setAttribute("aria-label", `${label} : ${by.free.length} sur ${SIZE} libres, ${by.maybe.length} peut-être, ${by.busy.length} occupés`);
+      small.textContent = score || by.busy.length ? `${score}/${SIZE}` : "";
+      b.setAttribute("aria-label", `${label} : ${score} sur ${SIZE} libres, dont ${by.preferred.length} préféré, ${by.busy.length} occupés`);
     }
     if (b.className !== cls) b.className = cls;
   }
@@ -529,7 +574,7 @@ function dot(slot) {
 
 function renderPrefs() {
   const p = people[me];
-  $("prefMin").value = p.minDays; $("prefMax").value = p.maxDays; $("prefFlex").checked = p.flexible;
+  $("prefMin").value = toNights(p.minDays); $("prefMax").value = toNights(p.maxDays); $("prefFlex").checked = p.flexible;
   $("prefMin").disabled = $("prefMax").disabled = p.flexible;
   $("prefs").replaceChildren(...SLOTS.map(s => {
     const li = el("li");
@@ -542,9 +587,9 @@ function renderPrefs() {
   const box = $("overlap");
   box.className = "overlap" + (g.ok ? "" : " none");
   const lines = [];
-  if (g.ok) lines.push(el("b", "", `Durée commune : ${g.lo === 1 && g.hi === 14 ? "toutes les durées" : rangeText(g.lo, g.hi)}`));
+  if (g.ok) lines.push(el("b", "", `Durée commune : ${g.lo === 1 && g.hi === MAX_NIGHTS ? "toutes les durées" : rangeText(g.lo, g.hi)}`));
   else {
-    lines.push(el("b", "", `Aucune durée commune. Meilleur compromis : ${plural(g.lo)}`));
+    lines.push(el("b", "", `Aucune durée commune. Meilleur compromis : ${nights(g.lo)}`));
     lines.push(el("p", "muted", `Convient à ${g.suits} sur ${n}. Ne correspond pas au souhait de : ${g.bend.map(s => `${people[s].name} (${rangeText(...prefOf(s))})`).join(", ")}.`));
   }
   if (n < SIZE) lines.push(el("p", "muted", `Calculé avec les ${n} inscrits sur ${SIZE}.`));
@@ -566,6 +611,41 @@ function missingText(r) {
   if (empty) out.push(`${empty} pas encore inscrit${empty > 1 ? "s" : ""}`);
   return out.length ? "Absents : " + out.join(", ") : "Personne ne manque";
 }
+// Consecutive days with the same status make one period.
+function myPeriods() {
+  const out = [];
+  let last = null;
+  for (const d of days) {
+    const status = statusOf(me, d);
+    if (last?.status === status) last.end = d;
+    else out.push(last = { status, start: d, end: d });
+  }
+  return out.filter(p => p.status);
+}
+const daysBetween = (a, b) => days.filter(d => d >= a && d <= b);
+function setPeriod(a, b, status) {
+  saveWithUndo(Object.fromEntries(daysBetween(a, b).map(d => [d, status])),
+    `${niceRange(a, b)} : ${LABEL[status].toLowerCase()}.`);
+}
+function renderPeriods() {
+  const mine = myPeriods();
+  const sections = [["preferred", "Périodes préférées"], ["free", "Périodes libres"], ["busy", "Périodes occupées"]].map(([status, title]) => {
+    const card = el("section", "card"), head = el("h2", "legend"), list = el("ul");
+    head.append(el("i", status, ICON[status]), title);
+    const items = mine.filter(p => p.status === status);
+    list.append(...items.map(p => {
+      const li = el("li"), del = el("button", "link", "Supprimer"), range = niceRange(p.start, p.end);
+      del.setAttribute("aria-label", `Supprimer : ${range}`);
+      del.onclick = () => setPeriod(p.start, p.end, "");
+      li.append(el("span", "", range), el("small", "muted", plural(daysBetween(p.start, p.end).length)), del);
+      return li;
+    }));
+    if (!items.length) list.append(el("li", "muted", "Aucune pour l'instant."));
+    card.append(head, list);
+    return card;
+  });
+  $("periods").replaceChildren(...sections);
+}
 function renderBest() {
   const trip = tripLength();
   [$("tripMin").value, $("tripMax").value] = trip;
@@ -580,8 +660,8 @@ function renderBest() {
     const li = el("li"), b = el("button", r.who.length === SIZE ? "full" : "");
     const top = el("span", "top");
     top.append(el("span", "", niceRange(r.start, r.end)),
-      el("span", "", `${r.who.length === SIZE ? "★ " : ""}${r.who.length}/${SIZE} ${r.maybe ? "disponibles" : "libres"}`));
-    b.append(top, el("span", "muted", plural(r.len) + (r.maybe ? `, ${r.maybe} « peut-être »` : "")),
+      el("span", "", `${r.who.length === SIZE ? "★ " : ""}${r.who.length}/${SIZE} libres`));
+    b.append(top, el("span", "muted", nights(r.len - 1) + (r.liked ? ", ♥ avec des jours préférés" : "")),
       el("span", "muted", missingText(r)));
     b.onclick = () => {
       picked = [r.start, r.end]; view = "group"; render();
@@ -629,10 +709,14 @@ function render() {
   $("meLabel").textContent = `Tu es ${people[me].name}`;
   $("viewMine").setAttribute("aria-pressed", view === "mine");
   $("viewGroup").setAttribute("aria-pressed", view === "group");
-  $("legendMine").hidden = $("weekendsBtn").hidden = view !== "mine";
+  $("mineTools").hidden = view !== "mine";
+  $("showCalendar").setAttribute("aria-pressed", !listView);
+  $("showList").setAttribute("aria-pressed", listView);
+  $("periods").hidden = !listView;
+  $("months").hidden = view === "mine" && listView;
   $("legendGroup").hidden = view !== "group";
   document.querySelectorAll(".clear").forEach(b => { b.hidden = view !== "mine"; });
-  paint(); renderPrefs(); renderBest(); renderSync();
+  paint(); renderPeriods(); renderPrefs(); renderBest(); renderSync();
   if (tipFor) showTip(tipFor);
 }
 
@@ -644,7 +728,7 @@ function showTip(iso) {
   tipFor = iso;
   const { by } = groupDay(iso);
   const lines = [el("b", "", cell.label)];
-  for (const [key, text] of [["free", "✓ Libre"], ["maybe", "? Peut-être"], ["busy", "✕ Occupé"], ["", "Non rempli"]])
+  for (const [key, text] of [["preferred", "♥ Préféré"], ["free", "✓ Libre"], ["busy", "✕ Occupé"], ["", "Vide"]])
     if (by[key].length || key) lines.push(el("p", "", `${text} : ${by[key].join(", ") || "personne"}`));
   $("tipBody").replaceChildren(...lines);
   const tip = $("tip");
@@ -688,9 +772,8 @@ addEventListener("pointerup", () => {
   if (!drag) return;
   const { from, to, status } = drag, [a, b] = between(from, to);
   drag = null;
-  const changes = Object.fromEntries(days.filter(d => d >= a && d <= b).map(d => [d, status]));
-  if (a === b) saveDates(changes);
-  else saveWithUndo(changes, `${plural(Object.keys(changes).length)} : ${LABEL[status].toLowerCase()}.`);
+  if (a === b) saveDates({ [a]: status });
+  else setPeriod(a, b, status);
   paint();
 });
 addEventListener("pointercancel", () => { if (drag) { drag = null; paint(); } });
@@ -720,7 +803,7 @@ addEventListener("scroll", () => { if (innerWidth > 700) hideTip(); }, { passive
 document.addEventListener("click", e => { if (!grid.contains(e.target) && !$("tipBody").contains(e.target)) hideTip(); });
 
 /* ---------- Other controls ---------- */
-const options = id => $(id).replaceChildren(...Array.from({ length: 14 }, (_, i) => new Option(i + 1, i + 1)));
+const options = id => $(id).replaceChildren(...Array.from({ length: MAX_NIGHTS }, (_, i) => new Option(i + 1, i + 1)));
 ["prefMin", "prefMax", "tripMin", "tripMax"].forEach(options);
 
 // If "from" ends up above "to", the one you didn't touch follows along.
@@ -730,8 +813,8 @@ function readPair(minId, maxId, changed) {
   return [a, b];
 }
 for (const id of ["prefMin", "prefMax"]) $(id).onchange = () => {
-  const [minDays, maxDays] = readPair("prefMin", "prefMax", id);
-  savePrefs({ minDays, maxDays });
+  const [min, max] = readPair("prefMin", "prefMax", id);
+  savePrefs({ minDays: min + 1, maxDays: max + 1 });
 };
 $("prefFlex").onchange = e => savePrefs({ flexible: e.target.checked });
 for (const id of ["tripMin", "tripMax"]) $(id).onchange = () => { tripManual = readPair("tripMin", "tripMax", id); renderBest(); };
@@ -740,7 +823,20 @@ $("weekendOnly").onchange = $("hideOverlaps").onchange = renderBest;
 $("viewMine").onclick = () => { view = "mine"; picked = null; hideTip(); render(); };
 $("viewGroup").onclick = () => { view = "group"; render(); };
 $("weekendsBtn").onclick = () => saveWithUndo(
-  Object.fromEntries(days.filter(isWeekend).map(d => [d, "free"])), "Tous tes week-ends sont libres.");
+  Object.fromEntries(days.filter(d => isWeekend(d) && statusOf(me, d) !== "preferred").map(d => [d, "free"])), "Tous tes week-ends sont libres.");
+for (const [id, on] of [["showCalendar", false], ["showList", true]])
+  $(id).onclick = () => { listView = on; store.set("list", on ? "1" : ""); render(); };
+$("periodFrom").onchange = () => {
+  const from = $("periodFrom").value, to = $("periodTo");
+  to.min = from || today;
+  if (from && (!to.value || to.value < from)) to.value = from;
+};
+$("periodForm").onsubmit = e => {  // the browser has already checked both dates against min and max
+  e.preventDefault();
+  setPeriod($("periodFrom").value, $("periodTo").value, new FormData(e.target).get("status"));
+  $("periodFrom").value = $("periodTo").value = "";
+  $("periodTo").min = today;
+};
 $("switchBtn").onclick = forgetMe;
 $("renameBtn").onclick = async () => {
   const name = prompt("Ton prénom", people[me].name);
