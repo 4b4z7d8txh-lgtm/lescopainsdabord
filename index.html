@@ -36,7 +36,7 @@ window.CONFIG = {
   passcode: "F@rr@tt43v3r",
   colours: ["#E07A3F", "#1FA37A", "#D184B4", "#5FB4E5"], // one per person, #RRGGBB
   timeZone: "Europe/London",
-  lastDay: "2028-12-31" // the calendar always shows at least the next 12 months
+  lastDay: "2027-12-31" // last day shown; move it later to open up more dates
 };
 </script>
 
@@ -353,9 +353,9 @@ function londonToday() {
   }).formatToParts(new Date()).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
-function windowDays(start) {      // today up to CONFIG.lastDay, or 12 months if that is later
+function windowDays(start) {      // today up to CONFIG.lastDay, or 12 months once that has passed
   const year = `${+start.slice(0, 4) + 1}${start.slice(4)}`.replace("-02-29", "-03-01");
-  const last = addDays(CONFIG.lastDay, 1), end = last > year ? last : year;
+  const end = start <= CONFIG.lastDay ? addDays(CONFIG.lastDay, 1) : year;
   const out = [];
   for (let d = start; d < end; d = addDays(d, 1)) out.push(d);
   return out;
